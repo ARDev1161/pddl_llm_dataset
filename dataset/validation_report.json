@@ -1,24 +1,25 @@
 {
   "train": {
-    "templates": 3141,
+    "templates": 2416,
     "extras": {
-      "aliased": 4061,
-      "disfluency": 1669,
+      "aliased": 3266,
+      "disfluency": 1349,
       "empty_plan": 690
     },
     "count": 15000,
     "status": {
-      "ok": 11310,
+      "ok": 11036,
+      "clarify": 871,
       "conflict": 690,
-      "unknown_object": 690,
       "unreachable": 690,
-      "clarify": 690,
-      "unsupported": 930
+      "unknown_object": 690,
+      "cancelled": 129,
+      "unsupported": 894
     },
     "langs": {
+      "sr": 5000,
       "en": 5000,
-      "ru": 5000,
-      "sr": 5000
+      "ru": 5000
     },
     "domains": [
       "access_control",
@@ -33,20 +34,21 @@
     ]
   },
   "validation": {
-    "templates": 474,
+    "templates": 483,
     "extras": {
-      "aliased": 453,
-      "disfluency": 163,
+      "aliased": 407,
+      "disfluency": 166,
       "empty_plan": 75
     },
     "count": 1500,
     "status": {
-      "ok": 1125,
-      "unknown_object": 75,
+      "ok": 1084,
       "unreachable": 75,
+      "unsupported": 75,
+      "clarify": 99,
       "conflict": 75,
-      "clarify": 75,
-      "unsupported": 75
+      "unknown_object": 75,
+      "cancelled": 17
     },
     "langs": {
       "en": 500,
@@ -59,19 +61,20 @@
     ]
   },
   "test": {
-    "templates": 614,
+    "templates": 621,
     "extras": {
-      "aliased": 609,
-      "disfluency": 215,
+      "aliased": 516,
+      "disfluency": 211,
       "empty_plan": 99
     },
     "count": 2000,
     "status": {
-      "ok": 1505,
-      "clarify": 99,
-      "unknown_object": 99,
-      "conflict": 99,
+      "ok": 1471,
       "unsupported": 99,
+      "conflict": 99,
+      "clarify": 117,
+      "unknown_object": 99,
+      "cancelled": 16,
       "unreachable": 99
     },
     "langs": {

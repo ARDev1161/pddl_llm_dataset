@@ -19,6 +19,14 @@ def verify_links(row, d, status, goal):
     facts = set(map(tuple,row["initial"]))
     objects = row["objects"]
     case = row["case"]
+    if "dialogue_id" in row:
+        if status=="ok" and holds(facts,goal): raise ValueError("trivial dialogue goal")
+        if case.startswith("cup_"):
+            x,y=next(iter(goal))[1][1:]
+            if ("empty_cup",x) not in facts or ("requester_at",y) not in facts:
+                raise ValueError("unverified cup or wrong user location")
+        if case=="clarify" and status!="clarify": raise ValueError("unresolved slot")
+        return
     if d.mode=="mapping":
         if status=="ok":
             _,r,j=next(a for a in facts if a[0]=="pending")

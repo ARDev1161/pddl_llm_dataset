@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "seed": 20261220,
   "splits": {
     "train": {
@@ -16,35 +16,43 @@
         "warehouse"
       ],
       "languages": {
+        "sr": 5000,
         "en": 5000,
-        "ru": 5000,
-        "sr": 5000
+        "ru": 5000
       },
       "status": {
-        "ok": 11310,
+        "ok": 11036,
+        "clarify": 871,
         "conflict": 690,
-        "unknown_object": 690,
         "unreachable": 690,
-        "clarify": 690,
-        "unsupported": 930
+        "unknown_object": 690,
+        "cancelled": 129,
+        "unsupported": 894
       },
       "cases": {
-        "compound": 2760,
-        "negative": 1380,
-        "already": 690,
-        "conflict": 690,
-        "rebuild": 480,
-        "unknown_object": 690,
-        "context": 1380,
-        "single": 2070,
         "navigation": 1380,
+        "direct": 690,
+        "single": 690,
+        "clarify": 780,
+        "conflict": 690,
+        "cup_any": 450,
+        "context": 1380,
+        "negative": 1380,
+        "compound": 1860,
         "unreachable": 690,
-        "clarify": 690,
-        "build": 480,
         "landmark": 690,
-        "unsupported": 930
+        "either": 110,
+        "cup_other": 450,
+        "unknown_object": 690,
+        "resolve": 450,
+        "already": 690,
+        "cancel": 129,
+        "build": 408,
+        "rebuild": 408,
+        "unsupported": 894,
+        "unclear_again": 91
       },
-      "sha256": "764c12d00322db914455be60c8886dcf40b2ec87ef623ba3d07d0132714ffee1"
+      "sha256": "0e8683b115810303fd4198c67d8c5d2c483ab4e441a10cda22860162844a99a9"
     },
     "validation": {
       "count": 1500,
@@ -58,28 +66,34 @@
         "sr": 500
       },
       "status": {
-        "ok": 1125,
-        "unknown_object": 75,
+        "ok": 1084,
         "unreachable": 75,
+        "unsupported": 75,
+        "clarify": 99,
         "conflict": 75,
-        "clarify": 75,
-        "unsupported": 75
+        "unknown_object": 75,
+        "cancelled": 17
       },
       "cases": {
-        "negative": 150,
-        "unknown_object": 75,
         "navigation": 150,
-        "single": 225,
-        "context": 150,
-        "compound": 300,
         "unreachable": 75,
-        "conflict": 75,
-        "clarify": 75,
         "landmark": 75,
+        "unsupported": 75,
+        "clarify": 75,
+        "negative": 150,
         "already": 75,
-        "unsupported": 75
+        "conflict": 75,
+        "resolve": 24,
+        "compound": 300,
+        "single": 75,
+        "context": 150,
+        "unknown_object": 75,
+        "direct": 75,
+        "either": 10,
+        "unclear_again": 24,
+        "cancel": 17
       },
-      "sha256": "210834cadad556512854838b571b5ac3288383becd06a93c2c1bee16ed482e06"
+      "sha256": "dd711cf805a587323f723f387e0454199cbb7b4754862d6167399477f46c2f73"
     },
     "test": {
       "count": 2000,
@@ -94,28 +108,34 @@
         "sr": 666
       },
       "status": {
-        "ok": 1505,
-        "clarify": 99,
-        "unknown_object": 99,
-        "conflict": 99,
+        "ok": 1471,
         "unsupported": 99,
+        "conflict": 99,
+        "clarify": 117,
+        "unknown_object": 99,
+        "cancelled": 16,
         "unreachable": 99
       },
       "cases": {
+        "direct": 99,
         "compound": 401,
-        "clarify": 99,
-        "single": 300,
-        "unknown_object": 99,
-        "navigation": 201,
+        "unsupported": 99,
         "conflict": 99,
+        "navigation": 201,
+        "landmark": 102,
+        "single": 102,
+        "unclear_again": 18,
+        "already": 99,
         "negative": 201,
         "context": 201,
-        "unsupported": 99,
-        "unreachable": 99,
-        "already": 99,
-        "landmark": 102
+        "clarify": 99,
+        "unknown_object": 99,
+        "either": 16,
+        "resolve": 49,
+        "cancel": 16,
+        "unreachable": 99
       },
-      "sha256": "b7ae3373f39a787dd06fe7383213d291f05ddcba10c50d465bc6699bfa216317"
+      "sha256": "a44592290af562a6e3f5dbc45fca2df5b86ca8c70695e15153a7057895d3a7a9"
     }
   }
 }

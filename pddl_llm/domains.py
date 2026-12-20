@@ -34,6 +34,9 @@ class Domain:
         p={self.at:{"types":["robot","location"],"meaning":"robot is at location"},
            "adjacent":{"types":["location","location"],"meaning":"directed traversable link"}}
         def add(n,ts,m): p[n]={"types":ts,"meaning":m}
+        if self.name=="home_delivery":
+            add("empty_cup",["target"],"verified empty cup")
+            add("requester_at",["location"],"user is at location")
         if self.mode=="carry":
             add(self.target,["target","location"],MEANING[DOMAINS[self.name].target]); add("carrying",["robot","target"],"robot holds target"); add("free_hand",["robot"],"gripper is empty")
         elif self.mode=="assign":

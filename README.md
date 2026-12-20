@@ -22,7 +22,7 @@ JSONL files with the command above. The oracle benchmark feeds the reference
 answer back into the scorer; its 100% result is a **scorer sanity check, not
 a trained-model result**.
 
-## Dataset v0.2
+## Dataset v0.3
 
 | Split | Rows | English | Russian | Serbian (Latin) | Domains |
 |---|---:|---:|---:|---:|---:|
@@ -41,7 +41,7 @@ not a fully independent natural-language or arbitrary-PDDL benchmark**.
 There are navigation, simple, compound, negative, dialogue-reference, ambiguous,
 unknown-object, unsupported temporal/off-domain, contradictory and disconnected
 navigation requests. Approximately 75% have executable goals; the remaining
-25% are divided among five non-ok statuses. Each row stores command and world
+25% are divided among six non-ok statuses. Each row stores command and world
 metadata, including a witness plan for OK cases, or a formal candidate for
 unreachable/conflict cases. Input contains only schema, object IDs/labels,
 initial facts, history and user request.
@@ -155,7 +155,40 @@ task and not implemented. Runtime architecture:
 4. Revalidate at execution time (world state can change). A syntactically
    valid, solvable goal is not necessarily the user's intended goal.
 
-## What changed in 0.2
+## Deterministic decisions and minimal clarification (0.3)
+
+The model proposes a task. The caller owns the verified world snapshot, explicit
+constraints, cancellation state, dialogue history and the set of admissible goals.
+Never derive that set from a single unverified answer. Use policy.gate with a
+collection of parsed literal sets and policy.cup_decision for a grounded cup
+request. Neither invokes ROS. The caller must supply explicit filters, remember
+the previously delivered ID, recheck observations and pass the result to the
+real planner. The generic gate checks admissibility and bounded feasibility.
+It does not infer arbitrary language constraints or guarantee LLM accuracy.
+
+* Unspecified preferences are optional. A generic cup request uses the nearest
+  verified empty cup with a feasible delivery path. Distance counts graph hops
+  from the robot, ties use lexical object ID. Explicit constraints restrict
+  candidates before ranking. No matching cup, unknown requester or no feasible
+  plan triggers one question. A timeout triggers a planner retry, never a claim
+  of impossibility. A correction excludes the prior cup and keeps the recipient.
+* Only clarify adds slot and choices to the normal JSON schema. Example:
+  `{"status":"clarify","goal":null,"slot":"destination","choices":["l1","l2"]}`.
+  The renderer asks one short question in the user's language. A fully resolved
+  trusted goal overrides a needless clarification. For the same pending question
+  pass pending=True to wait instead of repeating it. Clear pending on new facts,
+  a different blocker or a new task. cancelled clears the task. Other failures
+  use one localized explanation and question. Never execute a null goal.
+* The train split includes 450 cup deliveries and 450 corresponding corrections.
+  Dialogue IDs link alternative turns and direct contrasts, not a chronological
+  transcript. Only input is fed to the model. Clarify rate and unnecessary_clarify_on_ok
+  measure proposed questions, before the policy. Exact clarification scoring
+  includes the requested slot and ordered choices. The oracle only tests scoring.
+* Supported clarification slots are limited to two candidates or map mode.
+  The user-facing renderer is deterministic. A full voice dialogue loop and a
+  production semantic-map adapter are still external responsibilities.
+
+## Dataset checks inherited from 0.2
 
 The three standard splits contain 18,500 rows. **dataset/control.jsonl** adds
 36 hand-authored checks outside those splits, including held-out mapping
@@ -182,8 +215,8 @@ The controls reuse known domains. They measure phrasing transfer, not new domain
 
 ## Mapping contract
 
-The train split reserves 1,200 examples for mapping (480 build, 480 rebuild,
-240 other requests). The domain uses one new job per invocation. The robot
+The train split reserves 1,200 examples for mapping (408 build, 408 rebuild,
+204 unsupported and 180 dialogue turns). The domain uses one new job per invocation. The robot
 starts at its current pose without a list of rooms. Build requires both
 covered and saved, allowing reuse of an existing map. Rebuild adds fresh,
 so only start-empty can satisfy it, even with a verified old map on disk.

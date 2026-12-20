@@ -11,7 +11,8 @@ def assess(row,raw):
     gold_status,gold=parse_output(json.dumps(row["output"]),d.predicates,objects)
     try: status,goal=parse_output(raw,d.predicates,objects)
     except (ValueError,TypeError,KeyError,RecursionError): return {"valid":0,"status_correct":0,"exact":0,"goal_exact":0,"ok_gold":int(gold_status=="ok"),"false_accept":0,"non_ok_gold":int(gold_status!="ok"),"tp":0,"fp":0,"fn":len(gold or [])}
-    return {"valid":1,"status_correct":int(status==gold_status),"exact":int((status,goal)==(gold_status,gold)),
+    detail_ok=status!="clarify" or json.loads(raw)==row["output"]
+    return {"valid":1,"asked":int(status=="clarify"),"status_correct":int(status==gold_status),"exact":int(detail_ok and (status,goal)==(gold_status,gold)),
             "goal_exact":int(gold_status=="ok" and goal==gold),"ok_gold":int(gold_status=="ok"),
             "false_accept":int(gold_status!="ok" and status=="ok"),"non_ok_gold":int(gold_status!="ok"),
             "tp":len((gold or set())&(goal or set())),"fp":len((goal or set())-(gold or set())),"fn":len((gold or set())-(goal or set()))}
@@ -19,7 +20,7 @@ def summarize(rows):
     n=len(rows); total=lambda k:sum(r[k] for r in rows)
     ratio=lambda a,b:a/b if b else None
     lat=sorted(r["latency_ms"] for r in rows)
-    return dict(count=n,valid_output=ratio(total("valid"),n),status_accuracy=ratio(total("status_correct"),n),
+    return dict(count=n,clarify_rate=sum(r.get("asked",0) for r in rows)/n,valid_output=ratio(total("valid"),n),unnecessary_clarify_on_ok=ratio(sum(r.get("asked",0)*r["ok_gold"] for r in rows),total("ok_gold")),status_accuracy=ratio(total("status_correct"),n),
         exact_accuracy=ratio(total("exact"),n),goal_exact_on_ok=ratio(total("goal_exact"),total("ok_gold")),
         false_accept_rate=ratio(total("false_accept"),total("non_ok_gold")),
         literal_precision=ratio(total("tp"),total("tp")+total("fp")),literal_recall=ratio(total("tp"),total("tp")+total("fn")),

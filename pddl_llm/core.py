@@ -8,9 +8,19 @@ from pathlib import Path
 
 Atom = tuple[str, ...]
 Literal = tuple[bool, Atom]
-STATUSES = {"ok", "clarify", "unknown_object", "unsupported", "conflict", "unreachable"}
+STATUSES = {"ok", "cancelled", "clarify", "unknown_object", "unsupported", "conflict", "unreachable"}
 SYSTEM = """Translate the user's request into a final-state PDDL goal, not a plan.
-Return exactly one JSON object with keys status and goal. status is one of ok, clarify
+Return a JSON object with status and goal. Only clarify adds slot and choices.
+For clarify, choose one blocking slot (target, destination, recipient, map_mode)
+and list two matching IDs in lexical order, or ["build","rebuild"] for map_mode.
+Do not ask about optional preferences. Respect explicit choices and corrections.
+When either listed choice is acceptable choose the first. A generic request for
+a cup means any reachable verified empty cup delivered to the user's location.
+Use requester_at for the destination. Prefer the closest empty cup by graph
+distance from the robot, breaking ties by ID. A correction requesting another
+cup excludes the previous one. A specific personal cup requires identification.
+A repeated ambiguous reply remains clarify. Cancellation means cancelled.
+Status is one of ok, cancelled, clarify
 (ambiguous or missing required information), unknown_object (explicit missing object),
 unsupported (outside the domain or requires temporal/conditional behavior), conflict
 (mutually incompatible requested conditions), unreachable (goal known to be impossible
@@ -57,7 +67,15 @@ def parse_goal(s, predicates, objects):
     return frozenset(result)
 def parse_output(text,predicates,objects):
     obj=json.loads(text)
-    if not isinstance(obj,dict) or set(obj)!={"status","goal"} or obj["status"] not in STATUSES: raise ValueError("output schema")
+    if not isinstance(obj,dict) or obj.get("status") not in STATUSES: raise ValueError("output schema")
+    if obj["status"]=="clarify":
+        from .dialogue import question
+        if set(obj)!={"status","goal","slot","choices"} or obj["goal"] is not None: raise ValueError("clarification schema")
+        if not isinstance(obj["choices"],list) or not all(isinstance(x,str) for x in obj["choices"]): raise ValueError("choices")
+        if obj["slot"]=="map_mode" and "fresh" not in predicates: raise ValueError("not mapping")
+        question(obj["slot"],obj["choices"],objects,"en")
+        return "clarify",None
+    if set(obj)!={"status","goal"}: raise ValueError("output schema")
     if obj["status"]=="ok": return obj["status"],parse_goal(obj["goal"],predicates,objects)
     if obj["goal"] is not None: raise ValueError("non-ok requires null")
     return obj["status"],None

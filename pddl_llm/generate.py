@@ -165,12 +165,6 @@ def draft(d,lang,rng,idx,case):
                           f"Korisnik: Izaberi {old}.\nRobot: Potvrđuješ izbor?\nKorisnik: Ne, mislio sam na {new}."))
         ref=say(lang,("the selected object","выбранный объект","izabrani predmet"))
         clauses[0]=clauses[0].replace(quote(label(x)),ref)
-    elif case=="clarify":
-        status="clarify"
-        a,b=map(quote,map(label,targets[:2]))
-        clauses=[say(lang,(f"I need one specific item, {a} or {b}. Ask me which before proceeding",
-            f"Нужен конкретный объект, {a} или {b}. Уточни у меня какой",
-            f"Treba mi određeni predmet, {a} ili {b}. Pitaj me koji"))]
     elif case=="unknown_object":
         status=case
         fake=inventory_label(rng,say(lang,d.labels))
@@ -206,8 +200,6 @@ def draft(d,lang,rng,idx,case):
             request=say(lang,("Leave {} before finishing.","К моменту завершения тебя не должно быть в {}.","Do završetka napusti lokaciju {}.")).format(q(start)) if v else say(lang,("End anywhere except {}.","Закончи где угодно, кроме точки {}.","Završi bilo gde osim na lokaciji {}.")).format(q(start))
         if case=="landmark":
             request=say(lang,("Find your way to the location of {}.","Доберись до места, где стоит {}.","Dođi do mesta gde je {}." ) if v else ("Stop in the same area as {}.","Остановись в той же зоне, что и {}.","Zaustavi se u istoj zoni kao {}.")).format(q(x))
-        if case=="clarify":
-            request=say(lang,("Ask which I mean before choosing between {} and {}.","Перед выбором между {} и {} переспроси меня.","Pre izbora između {} i {} pitaj me na šta mislim.") if v else ("I have one in mind out of {} and {}, but I haven't told you which.","Из двух вариантов, {} и {}, мне нужен определённый, пока не скажу какой.","Od {} i {} treba mi jedan određeni, još nisam rekao koji.")).format(a,b)
         if case=="conflict":
             request=say(lang,("Finish in two places at once, {} and {}.","Заверши задачу сразу в двух местах, {} и {}.","Završi na dva mesta odjednom, {} i {}.") if v else ("Your final position must be both {} and {} at once.","Итоговая позиция должна быть одновременно и {}, и {}.","Krajnji položaj mora biti i {} i {} u istom trenutku.")).format(q(a),q(b))
         if case=="unsupported":
@@ -234,6 +226,12 @@ def make(d,lang,rng,idx,case):
 
 def from_seed(d,lang,seed,idx,case):
     rng=random.Random(seed)
+    if case in ("clarify","resolve","cancel","unclear_again","either","direct"):
+        from .dialogue import dialogue
+        return dialogue(d,lang,rng,idx,case,seed)
+    if case.startswith("cup_"):
+        from .cups import cup_row
+        return cup_row(d,lang,rng,idx,case,seed)
     if d.mode=="mapping":
         row=mapping_row(d,lang,rng,idx,case)
     else:
@@ -266,18 +264,43 @@ def schedule_for(split,n,rng):
         profiles=(ds*((size//len(ds))+1))[:size-mapping]
         rng.shuffle(profiles)
         schedule.extend((d,lang,CASES[j%len(CASES)]) for j,d in enumerate(profiles))
-    rng.shuffle(schedule)
-    return schedule
+    linked=[]
+    for lang in LANGS:
+        items=[(d,c) for d,l,c in schedule if l==lang]
+        singles=[i for i,(d,c) in enumerate(items) if c=="single"]
+        paired={}
+        for j,(d,c) in enumerate(items):
+            if c!="clarify" or not singles: continue
+            key=rng.getrandbits(64)
+            paired[j]=(d,"clarify",key)
+            follow=rng.choice(["resolve","resolve","resolve","either","cancel","unclear_again"])
+            paired[singles.pop()]=(d,follow,key)
+            if singles: paired[singles.pop()]=(d,"direct",key)
+        if split=="train" and n>=15000:
+            for j in range(0,60,2):
+                key=rng.getrandbits(64)
+                paired[j]=(DOMAINS["mapping"],"clarify",key)
+                paired[j+1]=(DOMAINS["mapping"],"resolve",key)
+            singles.extend(i for i,(_,c) in enumerate(items) if c=="compound" and i not in paired)
+            for j in range(150):
+                key=rng.getrandbits(64)
+                for c in ("cup_any","cup_other"):
+                    paired[singles.pop()]=(DOMAINS["home_delivery"],c,key)
+        for j,(d,c) in enumerate(items):
+            dom,case,key=paired.get(j,(d,c,rng.getrandbits(64)))
+            linked.append((dom,lang,case,key))
+    rng.shuffle(linked)
+    return linked
 
 def generate(root,seed,counts=COUNTS):
     rng=random.Random(seed); root=Path(root); (root/"dataset").mkdir(parents=True,exist_ok=True); (root/"domains").mkdir(exist_ok=True)
     for d in DOMAINS.values(): (root/"domains"/f"{d.name}.pddl").write_text(d.pddl())
-    manifest={"version":"0.2","seed":seed,"splits":{}}
+    manifest={"version":"0.3","seed":seed,"splits":{}}
     previous=set()
     for split,n in counts.items():
         rows=[]
-        for i,(d,lang,case) in enumerate(schedule_for(split,n,rng)):
-            row=make(d,lang,rng,i,case)
+        for i,(d,lang,case,key) in enumerate(schedule_for(split,n,rng)):
+            row=from_seed(d,lang,key,i,case)
             if signature(row["request"]) in previous:
                 raise ValueError(("template leakage",split,row["request"]))
             rows.append(row)
