@@ -35,11 +35,11 @@ class Domain:
            "adjacent":{"types":["location","location"],"meaning":"directed traversable link"}}
         def add(n,ts,m): p[n]={"types":ts,"meaning":m}
         if self.mode=="carry":
-            add(self.target,["target","location"],MEANING[self.target]); add("carrying",["robot","target"],"robot holds target"); add("free_hand",["robot"],"gripper is empty")
+            add(self.target,["target","location"],MEANING[DOMAINS[self.name].target]); add("carrying",["robot","target"],"robot holds target"); add("free_hand",["robot"],"gripper is empty")
         elif self.mode=="assign":
-            add(self.target,["target","recipient"],MEANING[self.target]); add("sample_site",["target","location"],"sample is available at station"); add("unassigned",["target"],"sample has no recipient")
+            add(self.target,["target","recipient"],MEANING[DOMAINS[self.name].target]); add("sample_site",["target","location"],"sample is available at station"); add("unassigned",["target"],"sample has no recipient")
         else:
-            add("target_site",["target","location"],"target is at location"); add(self.target,["target"],MEANING[self.target])
+            add("target_site",["target","location"],"target is at location"); add(self.target,["target"],MEANING[DOMAINS[self.name].target])
         return p
     @property
     def actions(self):
@@ -64,3 +64,42 @@ class Domain:
         actions="\n".join(f" (:action {a.name}\n  :parameters ({typed(a.params)})\n  :precondition {goal_text(a.pre)}\n  :effect {goal_text(a.effects)})" for a in self.actions)
         return f"(define (domain {self.name})\n (:requirements :strips :typing :negative-preconditions)\n (:types {' '.join(self.types)})\n (:predicates\n  {predicates})\n{actions}\n)\n"
 DOMAINS={p[0]:Domain(*p) for p in PROFILES}
+
+class Mapping(Domain):
+    """Each job refers to the environment accessible from the current pose."""
+    types = ("robot", "job")
+    @property
+    def predicates(self):
+        meanings = {
+            "pending":"new request for this robot at its current pose",
+            "prior":"a previous verified map exists for this site",
+            "running":"exploration is in progress",
+            "fresh":"this job started with empty SLAM state, no prior map",
+            "covered":"all accessible space explored and coverage verified",
+            "saved":"verified complete map committed for this job",
+        }
+        return {p:dict(types=["robot","job"],meaning=m) for p,m in meanings.items()}
+
+    @property
+    def actions(self):
+        def step(name, before, after, extra=(), add=()):
+            def fact(p, positive=True):
+                return lit(p,"?r","?j",pos=positive)
+            return Action(name,(("?r","robot"),("?j","job")),
+                          tuple(map(fact,(before,*extra))),
+                          (fact(before,False),fact(after),*map(fact,add)))
+        return [step("start-empty","pending","running",add=("fresh",)),
+                step("start-existing","pending","running",extra=("prior",)),
+                step("explore-all","running","covered"),
+                Action("verify-and-save",(("?r","robot"),("?j","job")),(lit("covered","?r","?j"),),(lit("saved","?r","?j"),))]
+DOMAINS["mapping"]=Mapping("mapping","train","mapping","","",(),())
+
+def domain_for(row):
+    from dataclasses import replace
+    d=DOMAINS[row["domain"]]
+    aliases=row.get("aliases")
+    if not aliases: return d
+    import re
+    if d.mode=="mapping" or set(aliases)!={"at","target"} or len(set(aliases.values()))!=2 or not all(re.fullmatch("rel[0-9]+",v) for v in aliases.values()):
+        raise ValueError("invalid aliases")
+    return replace(d,**aliases)

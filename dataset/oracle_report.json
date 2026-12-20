@@ -4,6 +4,18 @@
   "adapter": null,
   "data": "dataset/test.jsonl",
   "metrics": {
+    "case:already": {
+      "count": 99,
+      "valid_output": 1.0,
+      "status_accuracy": 1.0,
+      "exact_accuracy": 1.0,
+      "goal_exact_on_ok": 1.0,
+      "false_accept_rate": null,
+      "literal_precision": 1.0,
+      "literal_recall": 1.0,
+      "latency_median_ms": 0.0025200000663971878,
+      "latency_p95_ms": 0.004449000016393256
+    },
     "case:clarify": {
       "count": 99,
       "valid_output": 1.0,
@@ -13,11 +25,11 @@
       "false_accept_rate": 0.0,
       "literal_precision": null,
       "literal_recall": null,
-      "latency_median_ms": 0.0022630000557910535,
-      "latency_p95_ms": 0.0034449999475327786
+      "latency_median_ms": 0.002472000005582231,
+      "latency_p95_ms": 0.0038690000110364053
     },
     "case:compound": {
-      "count": 495,
+      "count": 401,
       "valid_output": 1.0,
       "status_accuracy": 1.0,
       "exact_accuracy": 1.0,
@@ -25,8 +37,8 @@
       "false_accept_rate": null,
       "literal_precision": 1.0,
       "literal_recall": 1.0,
-      "latency_median_ms": 0.0025179999738611514,
-      "latency_p95_ms": 0.004067999952894752
+      "latency_median_ms": 0.002698000002965273,
+      "latency_p95_ms": 0.0045210000507722725
     },
     "case:conflict": {
       "count": 99,
@@ -37,11 +49,11 @@
       "false_accept_rate": 0.0,
       "literal_precision": null,
       "literal_recall": null,
-      "latency_median_ms": 0.0023569999711980927,
-      "latency_p95_ms": 0.004220000050736417
+      "latency_median_ms": 0.0025079999659283203,
+      "latency_p95_ms": 0.004833000048165559
     },
     "case:context": {
-      "count": 198,
+      "count": 201,
       "valid_output": 1.0,
       "status_accuracy": 1.0,
       "exact_accuracy": 1.0,
@@ -49,11 +61,23 @@
       "false_accept_rate": null,
       "literal_precision": 1.0,
       "literal_recall": 1.0,
-      "latency_median_ms": 0.002395500018792518,
-      "latency_p95_ms": 0.004076000095665222
+      "latency_median_ms": 0.0026059999527205946,
+      "latency_p95_ms": 0.004368999952930608
+    },
+    "case:landmark": {
+      "count": 102,
+      "valid_output": 1.0,
+      "status_accuracy": 1.0,
+      "exact_accuracy": 1.0,
+      "goal_exact_on_ok": 1.0,
+      "false_accept_rate": null,
+      "literal_precision": 1.0,
+      "literal_recall": 1.0,
+      "latency_median_ms": 0.0025465000135227456,
+      "latency_p95_ms": 0.004340000032243552
     },
     "case:navigation": {
-      "count": 207,
+      "count": 201,
       "valid_output": 1.0,
       "status_accuracy": 1.0,
       "exact_accuracy": 1.0,
@@ -61,11 +85,11 @@
       "false_accept_rate": null,
       "literal_precision": 1.0,
       "literal_recall": 1.0,
-      "latency_median_ms": 0.0023569999711980927,
-      "latency_p95_ms": 0.003562999950190715
+      "latency_median_ms": 0.002506999976503721,
+      "latency_p95_ms": 0.004066000087732391
     },
     "case:negative": {
-      "count": 198,
+      "count": 201,
       "valid_output": 1.0,
       "status_accuracy": 1.0,
       "exact_accuracy": 1.0,
@@ -73,11 +97,11 @@
       "false_accept_rate": null,
       "literal_precision": 1.0,
       "literal_recall": 1.0,
-      "latency_median_ms": 0.002478000055816665,
-      "latency_p95_ms": 0.004018999902655196
+      "latency_median_ms": 0.0025450000293858466,
+      "latency_p95_ms": 0.003924999987248157
     },
     "case:single": {
-      "count": 407,
+      "count": 300,
       "valid_output": 1.0,
       "status_accuracy": 1.0,
       "exact_accuracy": 1.0,
@@ -85,8 +109,8 @@
       "false_accept_rate": null,
       "literal_precision": 1.0,
       "literal_recall": 1.0,
-      "latency_median_ms": 0.002349000055801298,
-      "latency_p95_ms": 0.0034189999951195205
+      "latency_median_ms": 0.0024989999474200886,
+      "latency_p95_ms": 0.004324999963500886
     },
     "case:unknown_object": {
       "count": 99,
@@ -97,8 +121,8 @@
       "false_accept_rate": 0.0,
       "literal_precision": null,
       "literal_recall": null,
-      "latency_median_ms": 0.0023530000134996953,
-      "latency_p95_ms": 0.003536999997777457
+      "latency_median_ms": 0.0025109999342021183,
+      "latency_p95_ms": 0.004389000082483108
     },
     "case:unreachable": {
       "count": 99,
@@ -109,8 +133,8 @@
       "false_accept_rate": 0.0,
       "literal_precision": null,
       "literal_recall": null,
-      "latency_median_ms": 0.0024160000293704798,
-      "latency_p95_ms": 0.0035809999872071785
+      "latency_median_ms": 0.0025260000029447838,
+      "latency_p95_ms": 0.004724999939753616
     },
     "case:unsupported": {
       "count": 99,
@@ -121,8 +145,8 @@
       "false_accept_rate": 0.0,
       "literal_precision": null,
       "literal_recall": null,
-      "latency_median_ms": 0.002359000063734129,
-      "latency_p95_ms": 0.0033339999845338752
+      "latency_median_ms": 0.0025130000267381547,
+      "latency_p95_ms": 0.004602999979397282
     },
     "domain:factory_quality": {
       "count": 666,
@@ -133,46 +157,10 @@
       "false_accept_rate": 0.0,
       "literal_precision": 1.0,
       "literal_recall": 1.0,
-      "latency_median_ms": 0.0023905000148261024,
-      "latency_p95_ms": 0.003654000011010794
+      "latency_median_ms": 0.002515500000299653,
+      "latency_p95_ms": 0.004279999984646565
     },
     "domain:field_survey": {
-      "count": 667,
-      "valid_output": 1.0,
-      "status_accuracy": 1.0,
-      "exact_accuracy": 1.0,
-      "goal_exact_on_ok": 1.0,
-      "false_accept_rate": 0.0,
-      "literal_precision": 1.0,
-      "literal_recall": 1.0,
-      "latency_median_ms": 0.00236900007166696,
-      "latency_p95_ms": 0.003654000011010794
-    },
-    "domain:lab_custody": {
-      "count": 667,
-      "valid_output": 1.0,
-      "status_accuracy": 1.0,
-      "exact_accuracy": 1.0,
-      "goal_exact_on_ok": 1.0,
-      "false_accept_rate": 0.0,
-      "literal_precision": 1.0,
-      "literal_recall": 1.0,
-      "latency_median_ms": 0.0024710000161576318,
-      "latency_p95_ms": 0.003835000029539515
-    },
-    "lang:en": {
-      "count": 668,
-      "valid_output": 1.0,
-      "status_accuracy": 1.0,
-      "exact_accuracy": 1.0,
-      "goal_exact_on_ok": 1.0,
-      "false_accept_rate": 0.0,
-      "literal_precision": 1.0,
-      "literal_recall": 1.0,
-      "latency_median_ms": 0.002470999959314213,
-      "latency_p95_ms": 0.0041060000057768775
-    },
-    "lang:ru": {
       "count": 666,
       "valid_output": 1.0,
       "status_accuracy": 1.0,
@@ -181,8 +169,44 @@
       "false_accept_rate": 0.0,
       "literal_precision": 1.0,
       "literal_recall": 1.0,
-      "latency_median_ms": 0.0023949999672367994,
-      "latency_p95_ms": 0.003559999981916917
+      "latency_median_ms": 0.0025264999976570834,
+      "latency_p95_ms": 0.004340000032243552
+    },
+    "domain:lab_custody": {
+      "count": 668,
+      "valid_output": 1.0,
+      "status_accuracy": 1.0,
+      "exact_accuracy": 1.0,
+      "goal_exact_on_ok": 1.0,
+      "false_accept_rate": 0.0,
+      "literal_precision": 1.0,
+      "literal_recall": 1.0,
+      "latency_median_ms": 0.0026504999937060347,
+      "latency_p95_ms": 0.004418000003170164
+    },
+    "lang:en": {
+      "count": 667,
+      "valid_output": 1.0,
+      "status_accuracy": 1.0,
+      "exact_accuracy": 1.0,
+      "goal_exact_on_ok": 1.0,
+      "false_accept_rate": 0.0,
+      "literal_precision": 1.0,
+      "literal_recall": 1.0,
+      "latency_median_ms": 0.0025770000320335384,
+      "latency_p95_ms": 0.004358000069260015
+    },
+    "lang:ru": {
+      "count": 667,
+      "valid_output": 1.0,
+      "status_accuracy": 1.0,
+      "exact_accuracy": 1.0,
+      "goal_exact_on_ok": 1.0,
+      "false_accept_rate": 0.0,
+      "literal_precision": 1.0,
+      "literal_recall": 1.0,
+      "latency_median_ms": 0.002537000000302214,
+      "latency_p95_ms": 0.004389000082483108
     },
     "lang:sr": {
       "count": 666,
@@ -193,8 +217,8 @@
       "false_accept_rate": 0.0,
       "literal_precision": 1.0,
       "literal_recall": 1.0,
-      "latency_median_ms": 0.00238050006373669,
-      "latency_p95_ms": 0.0035909999951400096
+      "latency_median_ms": 0.0025434999884055287,
+      "latency_p95_ms": 0.004290999982003996
     },
     "overall": {
       "count": 2000,
@@ -205,8 +229,8 @@
       "false_accept_rate": 0.0,
       "literal_precision": 1.0,
       "literal_recall": 1.0,
-      "latency_median_ms": 0.0024124999526975444,
-      "latency_p95_ms": 0.003736000053322641
+      "latency_median_ms": 0.002547499946103926,
+      "latency_p95_ms": 0.004358000069260015
     },
     "status:clarify": {
       "count": 99,
@@ -217,8 +241,8 @@
       "false_accept_rate": 0.0,
       "literal_precision": null,
       "literal_recall": null,
-      "latency_median_ms": 0.0022630000557910535,
-      "latency_p95_ms": 0.0034449999475327786
+      "latency_median_ms": 0.002472000005582231,
+      "latency_p95_ms": 0.0038690000110364053
     },
     "status:conflict": {
       "count": 99,
@@ -229,8 +253,8 @@
       "false_accept_rate": 0.0,
       "literal_precision": null,
       "literal_recall": null,
-      "latency_median_ms": 0.0023569999711980927,
-      "latency_p95_ms": 0.004220000050736417
+      "latency_median_ms": 0.0025079999659283203,
+      "latency_p95_ms": 0.004833000048165559
     },
     "status:ok": {
       "count": 1505,
@@ -241,8 +265,8 @@
       "false_accept_rate": null,
       "literal_precision": 1.0,
       "literal_recall": 1.0,
-      "latency_median_ms": 0.002428999891890271,
-      "latency_p95_ms": 0.003763999984585098
+      "latency_median_ms": 0.002566000034676108,
+      "latency_p95_ms": 0.004324999963500886
     },
     "status:unknown_object": {
       "count": 99,
@@ -253,8 +277,8 @@
       "false_accept_rate": 0.0,
       "literal_precision": null,
       "literal_recall": null,
-      "latency_median_ms": 0.0023530000134996953,
-      "latency_p95_ms": 0.003536999997777457
+      "latency_median_ms": 0.0025109999342021183,
+      "latency_p95_ms": 0.004389000082483108
     },
     "status:unreachable": {
       "count": 99,
@@ -265,8 +289,8 @@
       "false_accept_rate": 0.0,
       "literal_precision": null,
       "literal_recall": null,
-      "latency_median_ms": 0.0024160000293704798,
-      "latency_p95_ms": 0.0035809999872071785
+      "latency_median_ms": 0.0025260000029447838,
+      "latency_p95_ms": 0.004724999939753616
     },
     "status:unsupported": {
       "count": 99,
@@ -277,8 +301,8 @@
       "false_accept_rate": 0.0,
       "literal_precision": null,
       "literal_recall": null,
-      "latency_median_ms": 0.002359000063734129,
-      "latency_p95_ms": 0.0033339999845338752
+      "latency_median_ms": 0.0025130000267381547,
+      "latency_p95_ms": 0.004602999979397282
     }
   }
 }

@@ -22,16 +22,16 @@ JSONL files with the command above. The oracle benchmark feeds the reference
 answer back into the scorer; its 100% result is a **scorer sanity check, not
 a trained-model result**.
 
-## Dataset v0.1
+## Dataset v0.2
 
 | Split | Rows | English | Russian | Serbian (Latin) | Domains |
 |---|---:|---:|---:|---:|---:|
-| train | 15000 | 5000 | 5000 | 5000 | 8 |
+| train | 15000 | 5000 | 5000 | 5000 | 9 |
 | validation | 1500 | 500 | 500 | 500 | 2 |
-| test | 2000 | 668 | 666 | 666 | 3 |
+| test | 2000 | 667 | 667 | 666 | 3 |
 
 Train: home_delivery, warehouse, mailroom, patrol, cleaning, maintenance,
-access_control, inventory. Validation: hospital_supply, greenhouse.
+access_control, inventory, mapping. Validation: hospital_supply, greenhouse.
 Test: lab_custody, field_survey, factory_quality. Domain names, predicate
 signatures and definitions are not shared across splits as complete domains.
 Several mechanics are intentionally shared; lab_custody adds an assignment
@@ -74,10 +74,10 @@ Export any formal case as standard typed STRIPS PDDL for Fast Downward / VAL:
 ```sh
 python -m pddl_llm.problem dataset/test.jsonl test-00001 /tmp/problem.pddl
 # Select an ID with status ok/conflict/unreachable; use the matching domains/*.pddl.
-python /path/to/fast-downward.py domains/field_survey.pddl /tmp/problem.pddl --search 'astar(lmcut())'
+python /path/to/fast-downward.py /tmp/problem.pddl.domain.pddl /tmp/problem.pddl --search 'astar(lmcut())'
 ```
 
-Use the matching domain from the row, not necessarily field_survey. External
+Use the emitted companion domain because some examples rename predicates. External
 planner binaries are optional and not bundled. This release has not been
 verified with external VAL or Fast Downward.
 
@@ -155,22 +155,56 @@ task and not implemented. Runtime architecture:
 4. Revalidate at execution time (world state can change). A syntactically
    valid, solvable goal is not necessarily the user's intended goal.
 
-## Known limitations and next steps
+## What changed in 0.2
 
-Synthetic **template-authored** commands, not crowdsourced or model-paraphrased;
-object aliases use independent inventory labels, room names and codes, but natural-language variety is limited. The
-formal labels and witnesses are verified programmatically, but there has
-been no independent bilingual annotation of every utterance. Serbian is
-Latin script only. The domains are compact, symmetric navigation graph models,
-mostly single-robot, shared types and action mechanisms; exact split separation
-does not prevent template leakage. Initial-state facts include only a few
-objects, and multi-turn cases cover simple reference resolution. No real
-BeerBot domain or real ASR errors have been included yet. The goal generator,
-validator and scorer are tested; model quality, GPU training memory/time,
-external planner compatibility, GGUF conversion and RB3 throughput are not
-measured. Before production, add a manually reviewed blind evaluation using
-real robot domains, colloquial commands and ASR transcripts. Keep the final
-test frozen; never train on validation/test or tune on final test metrics.
+The three standard splits contain 18,500 rows. **dataset/control.jsonl** adds
+36 hand-authored checks outside those splits, including held-out mapping
+phrases. Run them separately with
+`python -m pddl_llm.benchmark --backend hf --model Qwen/Qwen3-1.7B --data dataset/control.jsonl --out runs/control`.
+The controls reuse known domains. They measure phrasing transfer, not new domains.
+
+* Dataset audit replays the source seed, checks goal entities against labels
+  and dialogue corrections, and resolves landmark locations from typed facts.
+  Unknown objects come from the same label generator as real objects.
+* 864 deliberately satisfied goals in the three splits use the case `already`.
+  All other OK rows require action. The negative-navigation goal leaves the
+  choice of destination to the planner.
+* Per-row aliases randomize robot position and target predicate names.
+  Use domain_for(row) and the problem exporter with the companion domain.
+* No shared complete request after case folding and replacing quoted labels.
+  This criterion allows repeated subphrases and shared grammar. Reproducibility
+  is tested with different PYTHONHASHSEED values on Python 3.12.
+* The speech noise flag means a synthetic hesitation and punctuation/case
+  variation. It does not model full ASR error distributions.
+* The validator detects tampering and some grounding errors. Replaying a
+  template cannot independently establish what a human intended. The scripts
+  have not been trained on real utterances, integrated with ROS or tested on hardware.
+
+## Mapping contract
+
+The train split reserves 1,200 examples for mapping (480 build, 480 rebuild,
+240 other requests). The domain uses one new job per invocation. The robot
+starts at its current pose without a list of rooms. Build requires both
+covered and saved, allowing reuse of an existing map. Rebuild adds fresh,
+so only start-empty can satisfy it, even with a verified old map on disk.
+Examples in this dataset use synthetic job IDs. Generate unique IDs at runtime.
+
+For a confirmed rebuild, call require_mapping_goal before dispatch. Never
+infer the confirmed operation solely from the model's proposed predicates.
+An executor must start a new empty SLAM session without importing the previous
+pose graph, occupancy grid or observations. Keep the prior version separate.
+Explore reachable frontiers with Nav2, check localization, coverage and
+unresolved passages. A timeout, blocked passage, sensor failure, cancellation
+or a single empty frontier result cannot establish completion. If access is
+uncertain, report partial progress and ask for assistance. No planner can
+prove the absence of hidden rooms from finite sensor observations.
+
+Only commit a verified new version after full coverage. Keep a rollback copy.
+The completion_allowed function checks an executor evidence record. It does
+not implement SLAM, frontier detection, map storage or the PlanSys2 action
+server. The landmark examples use synthetic object-to-zone observations.
+Live semantic_map integration is outside this dataset. Rebuild downstream
+zones and object observations for the new map revision before reusing them.
 
 References: https://huggingface.co/Qwen/Qwen3-1.7B ,
 https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507 ,

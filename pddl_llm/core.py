@@ -16,6 +16,7 @@ unsupported (outside the domain or requires temporal/conditional behavior), conf
 (mutually incompatible requested conditions), unreachable (goal known to be impossible
 in the given world). For ok, goal is a string '(and ...)' containing ground literals;
 negative literals use '(not (predicate ...))'. Otherwise goal is null.
+For mapping, require covered and saved for the current job. A rebuild also requires fresh. Never infer fresh solely from lack of a prior map.
 Use only declared predicates and object IDs, not display labels. Resolve labels and
 dialogue history. Do not add conditions merely because they are necessary intermediate
 steps. Interpret the initial state under the closed-world assumption. Do not invent

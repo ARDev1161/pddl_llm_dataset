@@ -1,18 +1,24 @@
 {
   "train": {
+    "templates": 3141,
+    "extras": {
+      "aliased": 4061,
+      "disfluency": 1669,
+      "empty_plan": 690
+    },
     "count": 15000,
     "status": {
-      "ok": 11280,
-      "unknown_object": 744,
-      "conflict": 744,
-      "unreachable": 744,
-      "clarify": 744,
-      "unsupported": 744
+      "ok": 11310,
+      "conflict": 690,
+      "unknown_object": 690,
+      "unreachable": 690,
+      "clarify": 690,
+      "unsupported": 930
     },
     "langs": {
       "en": 5000,
-      "sr": 5000,
-      "ru": 5000
+      "ru": 5000,
+      "sr": 5000
     },
     "domains": [
       "access_control",
@@ -21,24 +27,31 @@
       "inventory",
       "mailroom",
       "maintenance",
+      "mapping",
       "patrol",
       "warehouse"
     ]
   },
   "validation": {
+    "templates": 474,
+    "extras": {
+      "aliased": 453,
+      "disfluency": 163,
+      "empty_plan": 75
+    },
     "count": 1500,
     "status": {
-      "ok": 1140,
-      "unknown_object": 72,
-      "clarify": 72,
-      "unreachable": 72,
-      "conflict": 72,
-      "unsupported": 72
+      "ok": 1125,
+      "unknown_object": 75,
+      "unreachable": 75,
+      "conflict": 75,
+      "clarify": 75,
+      "unsupported": 75
     },
     "langs": {
-      "sr": 500,
+      "en": 500,
       "ru": 500,
-      "en": 500
+      "sr": 500
     },
     "domains": [
       "greenhouse",
@@ -46,19 +59,25 @@
     ]
   },
   "test": {
+    "templates": 614,
+    "extras": {
+      "aliased": 609,
+      "disfluency": 215,
+      "empty_plan": 99
+    },
     "count": 2000,
     "status": {
       "ok": 1505,
+      "clarify": 99,
       "unknown_object": 99,
       "conflict": 99,
-      "unreachable": 99,
       "unsupported": 99,
-      "clarify": 99
+      "unreachable": 99
     },
     "langs": {
-      "sr": 666,
-      "ru": 666,
-      "en": 668
+      "ru": 667,
+      "en": 667,
+      "sr": 666
     },
     "domains": [
       "factory_quality",

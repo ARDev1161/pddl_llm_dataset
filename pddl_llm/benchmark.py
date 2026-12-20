@@ -4,10 +4,10 @@ from collections import defaultdict
 from pathlib import Path
 from itertools import islice
 from .core import read_jsonl,messages,parse_output,parse_goal
-from .domains import DOMAINS
+from .domains import DOMAINS,domain_for
 
 def assess(row,raw):
-    d=DOMAINS[row["domain"]]; objects=row["objects"]
+    d=domain_for(row); objects=row["objects"]
     gold_status,gold=parse_output(json.dumps(row["output"]),d.predicates,objects)
     try: status,goal=parse_output(raw,d.predicates,objects)
     except (ValueError,TypeError,KeyError,RecursionError): return {"valid":0,"status_correct":0,"exact":0,"goal_exact":0,"ok_gold":int(gold_status=="ok"),"false_accept":0,"non_ok_gold":int(gold_status!="ok"),"tp":0,"fp":0,"fn":len(gold or [])}

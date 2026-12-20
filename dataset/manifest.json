@@ -1,4 +1,5 @@
 {
+  "version": "0.2",
   "seed": 20261220,
   "splits": {
     "train": {
@@ -10,35 +11,40 @@
         "inventory",
         "mailroom",
         "maintenance",
+        "mapping",
         "patrol",
         "warehouse"
       ],
       "languages": {
         "en": 5000,
-        "sr": 5000,
-        "ru": 5000
+        "ru": 5000,
+        "sr": 5000
       },
       "status": {
-        "ok": 11280,
-        "unknown_object": 744,
-        "conflict": 744,
-        "unreachable": 744,
-        "clarify": 744,
-        "unsupported": 744
+        "ok": 11310,
+        "conflict": 690,
+        "unknown_object": 690,
+        "unreachable": 690,
+        "clarify": 690,
+        "unsupported": 930
       },
       "cases": {
-        "negative": 1488,
-        "navigation": 1512,
-        "unknown_object": 744,
-        "compound": 3744,
-        "conflict": 744,
-        "unreachable": 744,
-        "single": 3048,
-        "clarify": 744,
-        "context": 1488,
-        "unsupported": 744
+        "compound": 2760,
+        "negative": 1380,
+        "already": 690,
+        "conflict": 690,
+        "rebuild": 480,
+        "unknown_object": 690,
+        "context": 1380,
+        "single": 2070,
+        "navigation": 1380,
+        "unreachable": 690,
+        "clarify": 690,
+        "build": 480,
+        "landmark": 690,
+        "unsupported": 930
       },
-      "sha256": "347cff8736330fe13775e99128c767cf3aca83626ffa51f263648d3df7b6b3df"
+      "sha256": "764c12d00322db914455be60c8886dcf40b2ec87ef623ba3d07d0132714ffee1"
     },
     "validation": {
       "count": 1500,
@@ -47,31 +53,33 @@
         "hospital_supply"
       ],
       "languages": {
-        "sr": 500,
+        "en": 500,
         "ru": 500,
-        "en": 500
+        "sr": 500
       },
       "status": {
-        "ok": 1140,
-        "unknown_object": 72,
-        "clarify": 72,
-        "unreachable": 72,
-        "conflict": 72,
-        "unsupported": 72
+        "ok": 1125,
+        "unknown_object": 75,
+        "unreachable": 75,
+        "conflict": 75,
+        "clarify": 75,
+        "unsupported": 75
       },
       "cases": {
-        "compound": 384,
-        "context": 144,
+        "negative": 150,
+        "unknown_object": 75,
         "navigation": 150,
-        "unknown_object": 72,
-        "clarify": 72,
-        "single": 306,
-        "unreachable": 72,
-        "negative": 156,
-        "conflict": 72,
-        "unsupported": 72
+        "single": 225,
+        "context": 150,
+        "compound": 300,
+        "unreachable": 75,
+        "conflict": 75,
+        "clarify": 75,
+        "landmark": 75,
+        "already": 75,
+        "unsupported": 75
       },
-      "sha256": "e01007b549bce5a86833b7ddb4172634f00aad18dd6a8d35b2cca23c71da1c81"
+      "sha256": "210834cadad556512854838b571b5ac3288383becd06a93c2c1bee16ed482e06"
     },
     "test": {
       "count": 2000,
@@ -81,31 +89,33 @@
         "lab_custody"
       ],
       "languages": {
-        "sr": 666,
-        "ru": 666,
-        "en": 668
+        "ru": 667,
+        "en": 667,
+        "sr": 666
       },
       "status": {
         "ok": 1505,
+        "clarify": 99,
         "unknown_object": 99,
         "conflict": 99,
-        "unreachable": 99,
         "unsupported": 99,
-        "clarify": 99
+        "unreachable": 99
       },
       "cases": {
-        "negative": 198,
-        "context": 198,
-        "single": 407,
+        "compound": 401,
+        "clarify": 99,
+        "single": 300,
         "unknown_object": 99,
-        "compound": 495,
+        "navigation": 201,
         "conflict": 99,
-        "unreachable": 99,
+        "negative": 201,
+        "context": 201,
         "unsupported": 99,
-        "navigation": 207,
-        "clarify": 99
+        "unreachable": 99,
+        "already": 99,
+        "landmark": 102
       },
-      "sha256": "3dfd5c189133e86b350eb14470f46ae430f98af5772c1250d0ef225bec6cf3c4"
+      "sha256": "b7ae3373f39a787dd06fe7383213d291f05ddcba10c50d465bc6699bfa216317"
     }
   }
 }
