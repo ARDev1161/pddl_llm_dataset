@@ -1,0 +1,12 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "max_length": 2048,
+  "batch_size": 4,
+  "gradient_accumulation": 4,
+  "epochs": 3,
+  "learning_rate": 0.0002,
+  "seed": 42
+}

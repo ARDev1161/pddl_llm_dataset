@@ -1,0 +1,111 @@
+{
+  "seed": 20261220,
+  "splits": {
+    "train": {
+      "count": 15000,
+      "domains": [
+        "access_control",
+        "cleaning",
+        "home_delivery",
+        "inventory",
+        "mailroom",
+        "maintenance",
+        "patrol",
+        "warehouse"
+      ],
+      "languages": {
+        "en": 5000,
+        "sr": 5000,
+        "ru": 5000
+      },
+      "status": {
+        "ok": 11280,
+        "unknown_object": 744,
+        "conflict": 744,
+        "unreachable": 744,
+        "clarify": 744,
+        "unsupported": 744
+      },
+      "cases": {
+        "negative": 1488,
+        "navigation": 1512,
+        "unknown_object": 744,
+        "compound": 3744,
+        "conflict": 744,
+        "unreachable": 744,
+        "single": 3048,
+        "clarify": 744,
+        "context": 1488,
+        "unsupported": 744
+      },
+      "sha256": "347cff8736330fe13775e99128c767cf3aca83626ffa51f263648d3df7b6b3df"
+    },
+    "validation": {
+      "count": 1500,
+      "domains": [
+        "greenhouse",
+        "hospital_supply"
+      ],
+      "languages": {
+        "sr": 500,
+        "ru": 500,
+        "en": 500
+      },
+      "status": {
+        "ok": 1140,
+        "unknown_object": 72,
+        "clarify": 72,
+        "unreachable": 72,
+        "conflict": 72,
+        "unsupported": 72
+      },
+      "cases": {
+        "compound": 384,
+        "context": 144,
+        "navigation": 150,
+        "unknown_object": 72,
+        "clarify": 72,
+        "single": 306,
+        "unreachable": 72,
+        "negative": 156,
+        "conflict": 72,
+        "unsupported": 72
+      },
+      "sha256": "e01007b549bce5a86833b7ddb4172634f00aad18dd6a8d35b2cca23c71da1c81"
+    },
+    "test": {
+      "count": 2000,
+      "domains": [
+        "factory_quality",
+        "field_survey",
+        "lab_custody"
+      ],
+      "languages": {
+        "sr": 666,
+        "ru": 666,
+        "en": 668
+      },
+      "status": {
+        "ok": 1505,
+        "unknown_object": 99,
+        "conflict": 99,
+        "unreachable": 99,
+        "unsupported": 99,
+        "clarify": 99
+      },
+      "cases": {
+        "negative": 198,
+        "context": 198,
+        "single": 407,
+        "unknown_object": 99,
+        "compound": 495,
+        "conflict": 99,
+        "unreachable": 99,
+        "unsupported": 99,
+        "navigation": 207,
+        "clarify": 99
+      },
+      "sha256": "3dfd5c189133e86b350eb14470f46ae430f98af5772c1250d0ef225bec6cf3c4"
+    }
+  }
+}

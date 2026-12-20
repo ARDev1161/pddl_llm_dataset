@@ -1,0 +1,69 @@
+{
+  "train": {
+    "count": 15000,
+    "status": {
+      "ok": 11280,
+      "unknown_object": 744,
+      "conflict": 744,
+      "unreachable": 744,
+      "clarify": 744,
+      "unsupported": 744
+    },
+    "langs": {
+      "en": 5000,
+      "sr": 5000,
+      "ru": 5000
+    },
+    "domains": [
+      "access_control",
+      "cleaning",
+      "home_delivery",
+      "inventory",
+      "mailroom",
+      "maintenance",
+      "patrol",
+      "warehouse"
+    ]
+  },
+  "validation": {
+    "count": 1500,
+    "status": {
+      "ok": 1140,
+      "unknown_object": 72,
+      "clarify": 72,
+      "unreachable": 72,
+      "conflict": 72,
+      "unsupported": 72
+    },
+    "langs": {
+      "sr": 500,
+      "ru": 500,
+      "en": 500
+    },
+    "domains": [
+      "greenhouse",
+      "hospital_supply"
+    ]
+  },
+  "test": {
+    "count": 2000,
+    "status": {
+      "ok": 1505,
+      "unknown_object": 99,
+      "conflict": 99,
+      "unreachable": 99,
+      "unsupported": 99,
+      "clarify": 99
+    },
+    "langs": {
+      "sr": 666,
+      "ru": 666,
+      "en": 668
+    },
+    "domains": [
+      "factory_quality",
+      "field_survey",
+      "lab_custody"
+    ]
+  }
+}

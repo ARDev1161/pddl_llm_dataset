@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+runs/
+dataset/train.jsonl
+dataset/validation.jsonl
+dataset/test.jsonl
+*.gguf
