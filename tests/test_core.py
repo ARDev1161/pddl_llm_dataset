@@ -34,7 +34,7 @@ class Tests(unittest.TestCase):
     def test_all_domains_cases_languages(self):
         from pddl_llm.generate import CASES,LANGS
         for d in DOMAINS.values():
-            if d.mode=="mapping": continue
+            if d.mode in ("mapping","docking"): continue
             for lang in LANGS:
                 for case in set(CASES):
                     with self.subTest(d=d.name,lang=lang,case=case):

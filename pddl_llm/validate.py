@@ -20,7 +20,9 @@ def check(row, exhaustive=False):
     elif status in ("unreachable","conflict"):
         candidate=parse_goal(row["candidate_goal"],d.predicates,objects)
         ats=[a for p,a in candidate if p and a[0]==d.at]
-        if status=="conflict":
+        if row["case"]=="extra_blocked":
+            if solve(d,objects,initial,candidate) is not None: raise ValueError("reachable item")
+        elif status=="conflict":
             # Initial and all moves maintain exactly one at(r,*) per robot.
             if len(ats)!=2 or ats[0][1]!=ats[1][1] or ats[0][2]==ats[1][2]: raise ValueError("no conflict proof")
         else:

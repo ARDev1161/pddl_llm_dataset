@@ -106,3 +106,29 @@ def domain_for(row):
     if d.mode=="mapping" or set(aliases)!={"at","target"} or len(set(aliases.values()))!=2 or not all(re.fullmatch("rel[0-9]+",v) for v in aliases.values()):
         raise ValueError("invalid aliases")
     return replace(d,**aliases)
+
+class Docking(Domain):
+    types = ("robot","location")
+    @property
+    def predicates(self):
+        return {
+            "position":dict(types=["robot","location"],meaning="robot is at location"),
+            "adjacent":dict(types=["location","location"],meaning="traversable directed link"),
+            "station":dict(types=["location"],meaning="charging station"),
+            "docked":dict(types=["robot","location"],meaning="mechanically connected at station"),
+            "full":dict(types=["robot"],meaning="battery fully charged"),
+        }
+    @property
+    def actions(self):
+        r,p="?r","?p"
+        params=((r,"robot"),(p,"location"))
+        return [
+            Action("drive",params+(("?q","location"),),
+                   (lit("position",r,p),lit("adjacent",p,"?q"),lit("docked",r,p,pos=False)),
+                   (lit("position",r,p,pos=False),lit("position",r,"?q"))),
+            Action("connect",params,(lit("position",r,p),lit("station",p)),(lit("docked",r,p),)),
+            Action("recharge",params,(lit("docked",r,p),),(lit("full",r),)),
+            Action("disconnect",params,(lit("docked",r,p),),(lit("docked",r,p,pos=False),)),
+        ]
+
+DOMAINS["docking"]=Docking("docking","train","docking","position","full",(),())

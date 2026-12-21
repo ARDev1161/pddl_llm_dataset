@@ -1,29 +1,30 @@
 {
   "train": {
-    "templates": 2416,
+    "templates": 2926,
     "extras": {
       "aliased": 3266,
       "disfluency": 1349,
       "empty_plan": 690
     },
-    "count": 15000,
+    "count": 21000,
     "status": {
-      "ok": 11036,
+      "ok": 15842,
       "clarify": 871,
       "conflict": 690,
-      "unreachable": 690,
-      "unknown_object": 690,
+      "unreachable": 1287,
+      "unknown_object": 1287,
       "cancelled": 129,
       "unsupported": 894
     },
     "langs": {
-      "sr": 5000,
-      "en": 5000,
-      "ru": 5000
+      "sr": 7000,
+      "en": 7000,
+      "ru": 7000
     },
     "domains": [
       "access_control",
       "cleaning",
+      "docking",
       "home_delivery",
       "inventory",
       "mailroom",

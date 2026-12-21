@@ -4,6 +4,46 @@ Natural language → typed PDDL final-state goals for mobile robots. Intended fo
 Qwen3 0.6B / 1.7B / 4B and deployment next to ROS 2 PlanSys2 on RB3 Gen 2.
 The LLM does **not** generate or execute robot actions.
 
+## Qwen3-0.6B on a 16 GB NVIDIA GPU (0.4)
+
+In a fresh Python 3.11 or 3.12 venv install a CUDA-enabled PyTorch build
+compatible with your card and driver (https://pytorch.org/get-started/locally/).
+Then run from this directory:
+
+```sh
+python -m pip install -r requirements-train.txt
+bash run06.sh smoke
+bash run06.sh train
+# Only once the configuration has been selected:
+bash run06.sh final
+```
+
+If upgrading a prior checkout, regenerate with `python -m pddl_llm.generate`
+before starting. The ZIP already includes the expanded corpus. Smoke checks
+BF16, trains two steps and reloads the adapter. Train runs base and tuned
+NF4 inference on validation and two small diagnostic sets. Final evaluates
+both models on the frozen test set. Use RUN_DIR=runs/another-name for a
+separate experiment. Reports and raw predictions are under runs/q06.
+For a fair hardware comparison measure latency again after GGUF conversion.
+
+Start at batch 2, accumulation 8, LR 1e-4, rank 16 and two epochs.
+On OOM try 1 x 16. Monitor exact goal accuracy, false accepts and unnecessary
+questions together. Compare against a one-epoch run if validation worsens.
+The best validation loss checkpoint is reloaded. Loss alone does not measure
+goal correctness. This configuration has not been tested on a GPU here.
+
+The original 15k rows remain at the front of train. Full training uses
+Trainer's shuffled sampler. A prefix-only --limit run misses all added rows.
+New rows cover docking (2,412), exact colour, correction, missing or blocked
+objects (2,388), and multi-object or return goals (1,200). The docking model
+assumes instantaneous abstract actions, no battery drain and a single dock.
+PDDL validation cannot measure actual autonomy. The 33 hand-authored probe
+rows check the added distinctions in known domains. Keep these and the 36
+controls out of training. The separate validation and test files are unchanged
+from v0.3. Sources for model formatting and quantization:
+https://huggingface.co/Qwen/Qwen3-0.6B and
+https://huggingface.co/docs/peft/developer_guides/quantization .
+
 ## Quick start
 
 Python 3.10+; data generation, validation and offline scoring use only the
@@ -22,16 +62,16 @@ JSONL files with the command above. The oracle benchmark feeds the reference
 answer back into the scorer; its 100% result is a **scorer sanity check, not
 a trained-model result**.
 
-## Dataset v0.3
+## Dataset v0.4
 
 | Split | Rows | English | Russian | Serbian (Latin) | Domains |
 |---|---:|---:|---:|---:|---:|
-| train | 15000 | 5000 | 5000 | 5000 | 9 |
+| train | 21000 | 7000 | 7000 | 7000 | 10 |
 | validation | 1500 | 500 | 500 | 500 | 2 |
 | test | 2000 | 667 | 667 | 666 | 3 |
 
 Train: home_delivery, warehouse, mailroom, patrol, cleaning, maintenance,
-access_control, inventory, mapping. Validation: hospital_supply, greenhouse.
+access_control, inventory, mapping, docking. Validation: hospital_supply, greenhouse.
 Test: lab_custody, field_survey, factory_quality. Domain names, predicate
 signatures and definitions are not shared across splits as complete domains.
 Several mechanics are intentionally shared; lab_custody adds an assignment
@@ -102,7 +142,7 @@ python -m pddl_llm.benchmark --backend hf --model Qwen/Qwen3-1.7B --adapter runs
 Configurations use Qwen/Qwen3-0.6B, Qwen/Qwen3-1.7B and
 Qwen/Qwen3-4B-Instruct-2507 (dedicated non-thinking variant; this is not a
 controlled comparison of identical training generations). All use NF4,
-BF16 compute, double quantization, rank 16, alpha 32, three epochs,
+BF16 compute, double quantization, rank 16, alpha 32, two epochs for 0.6B and three for the larger models,
 effective batch 16, assistant-only loss and non-thinking chat template.
 Prompt and answer are never silently truncated; increase max_length if an
 example exceeds the context. Lower batch size on OOM. The scripts require
@@ -190,7 +230,7 @@ It does not infer arbitrary language constraints or guarantee LLM accuracy.
 
 ## Dataset checks inherited from 0.2
 
-The three standard splits contain 18,500 rows. **dataset/control.jsonl** adds
+The three standard splits contain 24,500 rows. **dataset/control.jsonl** adds
 36 hand-authored checks outside those splits, including held-out mapping
 phrases. Run them separately with
 `python -m pddl_llm.benchmark --backend hf --model Qwen/Qwen3-1.7B --data dataset/control.jsonl --out runs/control`.

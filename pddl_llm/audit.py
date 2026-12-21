@@ -19,6 +19,16 @@ def verify_links(row, d, status, goal):
     facts = set(map(tuple,row["initial"]))
     objects = row["objects"]
     case = row["case"]
+    if case.startswith("extra_"):
+        if status=="ok" and holds(facts,goal): raise ValueError("empty extension plan")
+        if case=="extra_blocked":
+            from .core import parse_goal
+            candidate=parse_goal(row["candidate_goal"],d.predicates,objects)
+            _,item,dest=next(iter(candidate))[1]
+            source=next(a[2] for a in facts if a[:2]==(d.target,item))
+            if source==dest or any(a[0]=="adjacent" and source in a for a in facts):
+                raise ValueError("isolated item proof failed")
+        return
     if "dialogue_id" in row:
         if status=="ok" and holds(facts,goal): raise ValueError("trivial dialogue goal")
         if case.startswith("cup_"):

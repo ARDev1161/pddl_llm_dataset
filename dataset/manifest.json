@@ -1,12 +1,13 @@
 {
-  "version": "0.3",
+  "version": "0.4",
   "seed": 20261220,
   "splits": {
     "train": {
-      "count": 15000,
+      "count": 21000,
       "domains": [
         "access_control",
         "cleaning",
+        "docking",
         "home_delivery",
         "inventory",
         "mailroom",
@@ -16,16 +17,16 @@
         "warehouse"
       ],
       "languages": {
-        "sr": 5000,
-        "en": 5000,
-        "ru": 5000
+        "sr": 7000,
+        "en": 7000,
+        "ru": 7000
       },
       "status": {
-        "ok": 11036,
+        "ok": 15842,
         "clarify": 871,
         "conflict": 690,
-        "unreachable": 690,
-        "unknown_object": 690,
+        "unreachable": 1287,
+        "unknown_object": 1287,
         "cancelled": 129,
         "unsupported": 894
       },
@@ -50,9 +51,23 @@
         "build": 408,
         "rebuild": 408,
         "unsupported": 894,
-        "unclear_again": 91
+        "unclear_again": 91,
+        "extra_leave": 402,
+        "extra_swap": 300,
+        "extra_missing": 597,
+        "extra_connect": 402,
+        "extra_instead": 597,
+        "extra_return": 402,
+        "extra_blocked": 597,
+        "extra_stay": 402,
+        "extra_approach": 402,
+        "extra_bring_back": 300,
+        "extra_charge": 402,
+        "extra_bring_two": 300,
+        "extra_pair_return": 300,
+        "extra_colour": 597
       },
-      "sha256": "0e8683b115810303fd4198c67d8c5d2c483ab4e441a10cda22860162844a99a9"
+      "sha256": "03a8ad9608b27125ed18c1f192001b5c289e0993934d79257800ececa7ce9674"
     },
     "validation": {
       "count": 1500,

@@ -8,7 +8,7 @@ from .mapping import mapping_row
 import re
 
 LANGS=("en","ru","sr")
-COUNTS={"train":15000,"validation":1500,"test":2000}
+COUNTS={"train":21000,"validation":1500,"test":2000}
 # Explicit semantics for each operation, not an unconstrained text generator.
 VERBS={
  "checked":("Inspect","Проверь","Proveri"),
@@ -225,6 +225,9 @@ def make(d,lang,rng,idx,case):
     return from_seed(d,lang,seed,idx,case)
 
 def from_seed(d,lang,seed,idx,case):
+    if case.startswith("extra_"):
+        from .expansion import example
+        return example(d,lang,seed,idx,case)
     rng=random.Random(seed)
     if case in ("clarify","resolve","cancel","unclear_again","either","direct"):
         from .dialogue import dialogue
@@ -253,7 +256,7 @@ def from_seed(d,lang,seed,idx,case):
     return row
 
 def schedule_for(split,n,rng):
-    ds=[d for d in DOMAINS.values() if d.split==split and d.mode!="mapping"]
+    ds=[d for d in DOMAINS.values() if d.split==split and d.mode not in ("mapping","docking")]
     # Independently shuffle each language so neither domains nor cases predict it.
     schedule=[]
     for i,lang in enumerate(LANGS):
@@ -295,11 +298,14 @@ def schedule_for(split,n,rng):
 def generate(root,seed,counts=COUNTS):
     rng=random.Random(seed); root=Path(root); (root/"dataset").mkdir(parents=True,exist_ok=True); (root/"domains").mkdir(exist_ok=True)
     for d in DOMAINS.values(): (root/"domains"/f"{d.name}.pddl").write_text(d.pddl())
-    manifest={"version":"0.3","seed":seed,"splits":{}}
+    manifest={"version":"0.4","seed":seed,"splits":{}}
     previous=set()
     for split,n in counts.items():
         rows=[]
-        for i,(d,lang,case,key) in enumerate(schedule_for(split,n,rng)):
+        from .expansion import extension
+        extra=extension(seed) if split=="train" and n==21000 else []
+        schedule=schedule_for(split,n-len(extra),rng)+extra
+        for i,(d,lang,case,key) in enumerate(schedule):
             row=from_seed(d,lang,key,i,case)
             if signature(row["request"]) in previous:
                 raise ValueError(("template leakage",split,row["request"]))
