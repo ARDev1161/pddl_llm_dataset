@@ -4,7 +4,22 @@ Natural language → typed PDDL final-state goals for mobile robots. Intended fo
 Qwen3 0.6B / 1.7B / 4B and deployment next to ROS 2 PlanSys2 on RB3 Gen 2.
 The LLM does **not** generate or execute robot actions.
 
-## Qwen3-0.6B on a 16 GB NVIDIA GPU (0.4)
+## Версия 0.5 и сравнение аугментаций
+
+[Инструкция на русском](TRAIN_RU.md). При переходе с 0.4 заново запустите генератор.
+The first 21,000 training rows match v0.4. We append 1,500 groups of six
+(base, rewording, shuffled facts and schema, ID renaming, changed grounding,
+blocked path). This adds 9,000 rows. Rewording is template based. Entity
+renaming updates facts, witnesses and goals. In the blocked cup case, the only
+verified empty cup is inaccessible. The model should not substitute another cup.
+
+The 180 generated stress examples contain 30 separate groups with held-out
+phrases and seeds in known domains. This is a diagnostic of consistency,
+not an independent real-world benchmark. Only complete groups count toward
+group_exact, and every response in a group must be correct. Validation and
+test still measure held-out domains. Use the stress set for diagnostics only.
+
+## Qwen3-0.6B on a 16 GB NVIDIA GPU (0.5)
 
 In a fresh Python 3.11 or 3.12 venv install a CUDA-enabled PyTorch build
 compatible with your card and driver (https://pytorch.org/get-started/locally/).
@@ -62,11 +77,11 @@ JSONL files with the command above. The oracle benchmark feeds the reference
 answer back into the scorer; its 100% result is a **scorer sanity check, not
 a trained-model result**.
 
-## Dataset v0.4
+## Dataset v0.5
 
 | Split | Rows | English | Russian | Serbian (Latin) | Domains |
 |---|---:|---:|---:|---:|---:|
-| train | 21000 | 7000 | 7000 | 7000 | 10 |
+| train | 30000 | 10000 | 10000 | 10000 | 10 |
 | validation | 1500 | 500 | 500 | 500 | 2 |
 | test | 2000 | 667 | 667 | 666 | 3 |
 
@@ -80,8 +95,8 @@ not a fully independent natural-language or arbitrary-PDDL benchmark**.
 
 There are navigation, simple, compound, negative, dialogue-reference, ambiguous,
 unknown-object, unsupported temporal/off-domain, contradictory and disconnected
-navigation requests. Approximately 75% have executable goals; the remaining
-25% are divided among six non-ok statuses. Each row stores command and world
+navigation requests. Approximately 78% have executable goals; the remaining
+22% are divided among six non-ok statuses. Each row stores command and world
 metadata, including a witness plan for OK cases, or a formal candidate for
 unreachable/conflict cases. Input contains only schema, object IDs/labels,
 initial facts, history and user request.
@@ -230,7 +245,7 @@ It does not infer arbitrary language constraints or guarantee LLM accuracy.
 
 ## Dataset checks inherited from 0.2
 
-The three standard splits contain 24,500 rows. **dataset/control.jsonl** adds
+The three standard splits contain 33,500 rows. **dataset/control.jsonl** adds
 36 hand-authored checks outside those splits, including held-out mapping
 phrases. Run them separately with
 `python -m pddl_llm.benchmark --backend hf --model Qwen/Qwen3-1.7B --data dataset/control.jsonl --out runs/control`.

@@ -5,10 +5,10 @@ mode=${1:-smoke}
 out=${RUN_DIR:-runs/q06}
 model=Qwen/Qwen3-0.6B
 config=configs/qwen3_0.6b.json
-if [[ ! -s dataset/train.jsonl ]]; then python -m pddl_llm.generate; fi
+if [[ ! -s dataset/train.jsonl || ! -s dataset/stress.jsonl ]]; then python -m pddl_llm.generate; fi
 mkdir -p "$out"
 case "$mode" in
-  smoke|train)
+  smoke|train|ablate)
     python -m pddl_llm.validate >/dev/null
     python -m unittest discover -s tests
     python - <<'PY'
@@ -19,7 +19,7 @@ print(torch.cuda.get_device_name(),torch.__version__,transformers.__version__,pe
 PY
     ;;
   final) ;;
-  *) echo "Usage: bash run06.sh [smoke|train|final]"; exit 2;;
+  *) echo "Usage: bash run06.sh [smoke|train|ablate|final]"; exit 2;;
 esac
 score() {
     local tag=$1 split=$2
@@ -33,17 +33,26 @@ case "$mode" in
     score smoke-tuned probe --limit 6 --adapter "$out/smoke/adapter"
     ;;
   train)
-    for split in probe control validation; do score base "$split"; done
+    for split in probe control stress validation; do score base "$split"; done
     python -m pddl_llm.train --config "$config" --output "$out/train"
-    for split in probe control validation; do score tuned "$split" --adapter "$out/train/adapter"; done
+    for split in probe control stress validation; do score tuned "$split" --adapter "$out/train/adapter"; done
     python - "$out" <<'PY'
 import json,sys,pathlib
 root=pathlib.Path(sys.argv[1])
-for split in ("probe","control","validation"):
+for split in ("probe","control","stress","validation"):
     for tag in ("base","tuned"):
         m=json.loads((root/f"{tag}-{split}/report.json").read_text())["metrics"]["overall"]
-        print(split,tag,{k:m[k] for k in ("goal_exact_on_ok","exact_accuracy","false_accept_rate","unnecessary_clarify_on_ok")})
+        print(split,tag,{k:m[k] for k in ("goal_exact_on_ok","exact_accuracy","false_accept_rate","unnecessary_clarify_on_ok","group_exact") if k in m})
 PY
+    ;;
+  ablate)
+    # Fixed update budget and identical evaluation cadence for both arms.
+    for arm in original augmented; do
+      args=()
+      if [[ "$arm" == original ]]; then args=(--limit 21000); fi
+      python -m pddl_llm.train --config "$config" --output "$out/$arm" --fixed-budget --max-steps "${STEPS:-1000}" "${args[@]}"
+      for split in stress validation; do score "$arm" "$split" --adapter "$out/$arm/adapter"; done
+    done
     ;;
   final)
     test -f "$out/train/adapter/adapter_config.json"

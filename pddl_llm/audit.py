@@ -8,7 +8,7 @@ from .core import holds
 def verify_source(row):
     split, idx = row["id"].split("-")
     d = DOMAINS[row["domain"]]
-    if d.split != split:
+    if d.split != split and not (split=="stress" and row["case"].startswith("probe_")):
         raise ValueError("wrong split")
     expected = from_seed(d, row["lang"], row["source_seed"], int(idx), row["case"])
     # Normalize Python tuples as JSON arrays. Includes text, history, goal and witness.
@@ -19,6 +19,8 @@ def verify_links(row, d, status, goal):
     facts = set(map(tuple,row["initial"]))
     objects = row["objects"]
     case = row["case"]
+    if case.startswith(("aug_","probe_")):
+        return
     if case.startswith("extra_"):
         if status=="ok" and holds(facts,goal): raise ValueError("empty extension plan")
         if case=="extra_blocked":

@@ -8,7 +8,7 @@ from .mapping import mapping_row
 import re
 
 LANGS=("en","ru","sr")
-COUNTS={"train":21000,"validation":1500,"test":2000}
+COUNTS={"train":30000,"validation":1500,"test":2000}
 # Explicit semantics for each operation, not an unconstrained text generator.
 VERBS={
  "checked":("Inspect","Проверь","Proveri"),
@@ -225,6 +225,9 @@ def make(d,lang,rng,idx,case):
     return from_seed(d,lang,seed,idx,case)
 
 def from_seed(d,lang,seed,idx,case):
+    if case.startswith(("aug_","probe_")):
+        from .augment import build
+        return build(d,lang,seed,idx,case)
     if case.startswith("extra_"):
         from .expansion import example
         return example(d,lang,seed,idx,case)
@@ -298,21 +301,28 @@ def schedule_for(split,n,rng):
 def generate(root,seed,counts=COUNTS):
     rng=random.Random(seed); root=Path(root); (root/"dataset").mkdir(parents=True,exist_ok=True); (root/"domains").mkdir(exist_ok=True)
     for d in DOMAINS.values(): (root/"domains"/f"{d.name}.pddl").write_text(d.pddl())
-    manifest={"version":"0.4","seed":seed,"splits":{}}
+    manifest={"version":"0.5","seed":seed,"splits":{}}
     previous=set()
     for split,n in counts.items():
         rows=[]
         from .expansion import extension
-        extra=extension(seed) if split=="train" and n==21000 else []
+        from .augment import stream,check_groups
+        extra=extension(seed) if split=="train" and n in (21000,30000) else []
+        if split=="train" and n==30000: extra+=stream(seed)
         schedule=schedule_for(split,n-len(extra),rng)+extra
         for i,(d,lang,case,key) in enumerate(schedule):
             row=from_seed(d,lang,key,i,case)
             if signature(row["request"]) in previous:
                 raise ValueError(("template leakage",split,row["request"]))
             rows.append(row)
+        check_groups(rows)
         previous.update(signature(row["request"]) for row in rows)
         path=root/"dataset"/f"{split}.jsonl"; write_jsonl(path,rows)
         manifest["splits"][split]={"count":n,"domains":sorted({r["domain"] for r in rows}),"languages":dict(Counter(r["lang"] for r in rows)),"status":dict(Counter(r["output"]["status"] for r in rows)),"cases":dict(Counter(r["case"] for r in rows)),"sha256":hashlib.sha256(path.read_bytes()).hexdigest()}
+    from .augment import stream,check_groups
+    stress=[from_seed(d,lang,key,i,case) for i,(d,lang,case,key) in enumerate(stream(seed,True))]
+    check_groups(stress)
+    write_jsonl(root/"dataset"/"stress.jsonl",stress)
     (root/"dataset"/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
     print(json.dumps(manifest,indent=2))
 def main():

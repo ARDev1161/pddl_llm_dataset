@@ -20,7 +20,7 @@ def check(row, exhaustive=False):
     elif status in ("unreachable","conflict"):
         candidate=parse_goal(row["candidate_goal"],d.predicates,objects)
         ats=[a for p,a in candidate if p and a[0]==d.at]
-        if row["case"]=="extra_blocked":
+        if row["case"] in ("extra_blocked","aug_blocked","probe_blocked"):
             if solve(d,objects,initial,candidate) is not None: raise ValueError("reachable item")
         elif status=="conflict":
             # Initial and all moves maintain exactly one at(r,*) per robot.
@@ -65,6 +65,14 @@ def validate(root, exhaustive_sample=0):
         earlier.update(phrases)
         domains|=ds; report[split]={"templates":len(phrases),"extras":dict(extras),"count":count,"status":dict(stats),"langs":dict(langs),"domains":sorted(ds)}
     for d in DOMAINS.values(): assert (root/"domains"/f"{d.name}.pddl").read_text()==d.pddl()
+    from .augment import check_groups
+    stress=list(read_jsonl(root/"dataset/stress.jsonl"))
+    for row in stress:
+        if row["input"] in inputs: raise ValueError("stress leakage")
+        inputs.add(row["input"])
+        check(row)
+    if check_groups(stress)!=30: raise ValueError("stress size")
+    if check_groups(read_jsonl(root/"dataset/train.jsonl"))!=1500: raise ValueError("train groups")
     return report
 def main():
     p=argparse.ArgumentParser();p.add_argument("--root",default=".");p.add_argument("--bfs-sample",type=int,default=0);a=p.parse_args()

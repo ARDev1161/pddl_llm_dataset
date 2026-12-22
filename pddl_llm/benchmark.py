@@ -51,6 +51,11 @@ def http_predictor(a):
         with urllib.request.urlopen(req,timeout=120) as f: data=json.load(f)
         return data["choices"][0]["message"]["content"]
     return predict
+def group_scores(groups):
+    from .augment import KINDS
+    full=[g for g in groups.values() if set(g)==set(KINDS)]
+    return dict(complete_groups=len(full),group_exact=sum(all(g.values()) for g in full)/len(full) if full else None)
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("--data",default="dataset/validation.jsonl");p.add_argument("--backend",choices=["oracle","hf","http","predictions"],required=True)
     p.add_argument("--model");p.add_argument("--adapter");p.add_argument("--quant4",action="store_true");p.add_argument("--url",default="http://localhost:8080/v1");p.add_argument("--predictions");p.add_argument("--limit",type=int);p.add_argument("--max-new-tokens",type=int,default=256);p.add_argument("--out",required=True);a=p.parse_args()
@@ -63,13 +68,18 @@ def main():
         preds={r["id"]:r["raw"] for r in read_jsonl(a.predictions)}
         predict=lambda r:preds[r["id"]]
     rows=read_jsonl(a.data); rows=islice(rows,a.limit) if a.limit else rows
+    contrasts=defaultdict(dict)
     groups=defaultdict(list); out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     with (out/"predictions.jsonl").open("w",encoding="utf-8") as f:
         for row in rows:
             t=time.perf_counter(); raw=predict(row); latency=(time.perf_counter()-t)*1000
             result={**assess(row,raw),"latency_ms":latency}
+            if "group" in row:
+                contrasts[row["group"]][row["case"].split("_")[1]]=result["exact"]
             for key in ("overall","lang:"+row["lang"],"domain:"+row["domain"],"case:"+row["case"],"status:"+row["output"]["status"]): groups[key].append(result)
             f.write(json.dumps({"id":row["id"],"raw":raw,**result},ensure_ascii=False)+"\n")
     report={"backend":a.backend,"model":a.model,"adapter":a.adapter,"data":a.data,"metrics":{k:summarize(v) for k,v in sorted(groups.items())}}
+    if contrasts:
+        report["metrics"]["overall"].update(group_scores(contrasts))
     (out/"report.json").write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report["metrics"]["overall"],indent=2))
 if __name__=="__main__":main()
