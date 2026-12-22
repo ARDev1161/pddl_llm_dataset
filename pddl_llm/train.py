@@ -25,7 +25,8 @@ def main():
     quant=BitsAndBytesConfig(load_in_4bit=True,bnb_4bit_quant_type="nf4",bnb_4bit_use_double_quant=True,bnb_4bit_compute_dtype=torch.bfloat16)
     model=AutoModelForCausalLM.from_pretrained(c["model"],quantization_config=quant,torch_dtype=torch.bfloat16,device_map={"":0})
     model.config.use_cache=False
-    model=prepare_model_for_kbit_training(model,use_gradient_checkpointing=True,gradient_checkpointing_kwargs={"use_reentrant":False})
+    ckpt=c.get("gradient_checkpointing",True)  # off is faster when short rows fit in memory
+    model=prepare_model_for_kbit_training(model,use_gradient_checkpointing=ckpt,gradient_checkpointing_kwargs={"use_reentrant":False})
     model=get_peft_model(model,LoraConfig(r=c["rank"],lora_alpha=c["alpha"],lora_dropout=c["dropout"],bias="none",task_type="CAUSAL_LM",target_modules=["q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj"]))
     model.print_trainable_parameters()
     def load(split):
@@ -44,7 +45,7 @@ def main():
         bf16=True,optim="paged_adamw_8bit",lr_scheduler_type="cosine",warmup_ratio=.03,max_grad_norm=1.0,
         logging_steps=10,eval_strategy="no" if a.fixed_budget else "epoch",
         save_strategy="no" if a.fixed_budget else "epoch",save_total_limit=2,load_best_model_at_end=not a.fixed_budget,
-        metric_for_best_model="eval_loss",greater_is_better=False,gradient_checkpointing=True,
+        metric_for_best_model="eval_loss",greater_is_better=False,gradient_checkpointing=ckpt,
         gradient_checkpointing_kwargs={"use_reentrant":False},report_to="none",seed=c["seed"],
         max_steps=a.max_steps,remove_unused_columns=False)
     trainer=Trainer(model=model,args=training,train_dataset=load("train"),eval_dataset=load("validation"),data_collator=collate)

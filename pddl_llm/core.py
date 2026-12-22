@@ -129,6 +129,8 @@ def write_jsonl(path,rows):
     with open(path,"w",encoding="utf-8") as f:
         for row in rows: f.write(json.dumps(row,ensure_ascii=False,separators=(",",":"))+"\n")
 def messages(row,answer=False):
+    if "messages" in row:  # runtime format (pddl_llm.runtime): chat built by robot_planner nl_goal
+        return row["messages"] if answer else row["messages"][:-1]
     result=[{"role":"system","content":SYSTEM},{"role":"user","content":row["input"]}]
     if answer: result.append({"role":"assistant","content":json.dumps(row["output"],ensure_ascii=False,separators=(",",":"))})
     return result
