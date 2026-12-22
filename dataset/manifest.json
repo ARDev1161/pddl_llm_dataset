@@ -1,5 +1,5 @@
 {
-  "version": "0.5",
+  "version": "0.6",
   "seed": 20261220,
   "splits": {
     "train": {
@@ -22,31 +22,34 @@
         "ru": 10000
       },
       "status": {
-        "ok": 23342,
+        "ok": 22502,
         "clarify": 871,
         "conflict": 690,
         "unreachable": 2787,
-        "unknown_object": 1287,
-        "cancelled": 129,
-        "unsupported": 894
+        "unknown_object": 1527,
+        "unsupported": 1494,
+        "cancelled": 129
       },
       "cases": {
-        "navigation": 1380,
+        "chat_alias": 600,
+        "navigation": 1091,
         "direct": 690,
-        "single": 690,
         "clarify": 780,
         "conflict": 690,
         "cup_any": 450,
         "context": 1380,
-        "negative": 1380,
-        "compound": 1860,
+        "single": 552,
+        "negative": 1102,
+        "compound": 1454,
         "unreachable": 690,
-        "landmark": 690,
+        "chat_everyday": 240,
         "either": 110,
         "cup_other": 450,
         "unknown_object": 690,
         "resolve": 450,
-        "already": 690,
+        "already": 525,
+        "landmark": 526,
+        "chat_question": 600,
         "cancel": 129,
         "build": 408,
         "rebuild": 408,
@@ -73,7 +76,7 @@
         "aug_blocked": 1500,
         "aug_rename": 1500
       },
-      "sha256": "8f206700c8bdd2d91cd03853ac93dfffb7df9ac1f7ed77413a87c6fe75463fd9"
+      "sha256": "07dc357351cdd7f960b2c8094453edc9b960887c4aaca433f0b9d37aa9015e9f"
     },
     "validation": {
       "count": 1500,

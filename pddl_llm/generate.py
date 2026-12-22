@@ -231,6 +231,9 @@ def from_seed(d,lang,seed,idx,case):
     if case.startswith("extra_"):
         from .expansion import example
         return example(d,lang,seed,idx,case)
+    if case.startswith("chat_"):
+        from .chat import chat_row
+        return chat_row(d,lang,seed,idx,case)
     rng=random.Random(seed)
     if case in ("clarify","resolve","cancel","unclear_again","either","direct"):
         from .dialogue import dialogue
@@ -301,7 +304,7 @@ def schedule_for(split,n,rng):
 def generate(root,seed,counts=COUNTS):
     rng=random.Random(seed); root=Path(root); (root/"dataset").mkdir(parents=True,exist_ok=True); (root/"domains").mkdir(exist_ok=True)
     for d in DOMAINS.values(): (root/"domains"/f"{d.name}.pddl").write_text(d.pddl())
-    manifest={"version":"0.5","seed":seed,"splits":{}}
+    manifest={"version":"0.6","seed":seed,"splits":{}}
     previous=set()
     for split,n in counts.items():
         rows=[]
@@ -310,6 +313,18 @@ def generate(root,seed,counts=COUNTS):
         extra=extension(seed) if split=="train" and n in (21000,30000) else []
         if split=="train" and n==30000: extra+=stream(seed)
         schedule=schedule_for(split,n-len(extra),rng)+extra
+        if split=="train" and n==30000:
+            # Chat phrasings replace plain single/compound rows of the same language, so the
+            # random stream (and with it validation/test) stays exactly as before.
+            from .chat import chat_stream
+            chat=chat_stream(seed)
+            plain=("single","compound","navigation","negative","landmark","already")
+            for l in LANGS:
+                mine=[e for e in chat if e[1]==l]
+                free=[i for i,(_,lang,case,_) in enumerate(schedule) if lang==l and case in plain]
+                step=len(free)/len(mine)  # evenly spread: each plain case loses the same share
+                for j,entry in enumerate(mine):
+                    schedule[free[int(j*step)]]=entry
         for i,(d,lang,case,key) in enumerate(schedule):
             row=from_seed(d,lang,key,i,case)
             if signature(row["request"]) in previous:

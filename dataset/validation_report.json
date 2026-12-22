@@ -1,20 +1,20 @@
 {
   "train": {
-    "templates": 2962,
+    "templates": 2990,
     "extras": {
-      "aliased": 3266,
-      "disfluency": 1349,
-      "empty_plan": 690
+      "aliased": 2792,
+      "disfluency": 1183,
+      "empty_plan": 525
     },
     "count": 30000,
     "status": {
-      "ok": 23342,
+      "ok": 22502,
       "clarify": 871,
       "conflict": 690,
       "unreachable": 2787,
-      "unknown_object": 1287,
-      "cancelled": 129,
-      "unsupported": 894
+      "unknown_object": 1527,
+      "unsupported": 1494,
+      "cancelled": 129
     },
     "langs": {
       "sr": 10000,

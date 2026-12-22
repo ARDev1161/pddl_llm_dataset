@@ -21,6 +21,9 @@ def verify_links(row, d, status, goal):
     case = row["case"]
     if case.startswith(("aug_","probe_")):
         return
+    if case.startswith("chat_"):
+        if status=="ok" and holds(facts,goal): raise ValueError("empty chat plan")
+        return
     if case.startswith("extra_"):
         if status=="ok" and holds(facts,goal): raise ValueError("empty extension plan")
         if case=="extra_blocked":
