@@ -1,4 +1,8 @@
-# Дообучение Qwen3-0.6B на Manjaro
+# Дообучение Qwen3-1.7B на Manjaro
+
+Основной запуск — Qwen3-1.7B. Проверка выбранной модели без GPU:
+`bash run.sh config`. Для старой 0.6B используйте `bash run06.sh smoke`
+и отдельный RUN_DIR. Не переносите адаптер между размерами модели.
 
 Из корня распакованного архива или репозитория. Для Python 3.11 замените
 python3.12 на python3.11. При отсутствии обоих можно использовать uv
@@ -18,16 +22,16 @@ python -c 'import torch; print(torch.__version__,torch.cuda.get_device_name(),to
 При загрузке нужны PyPI, PyTorch и Hugging Face. Для RTX 5060 Ti выбран
 CUDA 12.8. Проверьте драйвер и видимость GPU через nvidia-smi. Если
 пакеты уже установлены в отдельной среде, сначала проверьте её.
-В Git отсутствуют генерируемые JSONL. При чистой установке run06.sh
+В Git отсутствуют генерируемые JSONL. При чистой установке run.sh
 создаст их сам. После обновления старого клона выполните
 `python -m pddl_llm.generate`. В новом архиве данные готовы.
 
 ## Порядок запуска
 
 ```bash
-export RUN_DIR=runs/q06-v05
-bash run06.sh smoke
-bash run06.sh train
+export RUN_DIR=runs/q17-v05
+bash run.sh smoke
+bash run.sh train
 ```
 
 Smoke делает только два шага оптимизатора и проверяет повторную загрузку
@@ -38,13 +42,13 @@ Smoke делает только два шага оптимизатора и пр
 LR 0.0001, контекст 2048. В функцию потерь попадают только ответ и EOS.
 Выбирается контрольная точка с наименьшим validation loss. Затем те же
 замеры выполняются с адаптером. Полученные веса находятся в
-`$RUN_DIR/train/adapter` и требуют исходной модели Qwen/Qwen3-0.6B.
+`$RUN_DIR/train/adapter` и требуют исходной модели Qwen/Qwen3-1.7B.
 При нехватке VRAM задайте batch_size=1 и gradient_accumulation=16 в
-configs/qwen3_0.6b.json. Не запускайте разные эксперименты в одном каталоге.
+configs/qwen3_1.7b.json. Не запускайте разные эксперименты в одном каталоге.
 
 Для продолжения после сбоя укажите реально существующую контрольную точку:
 ```bash
-python -m pddl_llm.train --config configs/qwen3_0.6b.json --output "$RUN_DIR/train" --resume "$RUN_DIR/train/checkpoint-1875"
+python -m pddl_llm.train --config configs/qwen3_1.7b.json --output "$RUN_DIR/train" --resume "$RUN_DIR/train/checkpoint-1875"
 ```
 Эта команда продолжает только обучение. Отдельные измерения запускаются
 через pddl_llm.benchmark, как в README.
@@ -54,7 +58,7 @@ python -m pddl_llm.train --config configs/qwen3_0.6b.json --output "$RUN_DIR/tra
 Опционально, это два дополнительных запуска. Держите последовательность
 примеров предыдущей версии неизменной в первых 21 000 строках.
 ```bash
-STEPS=1000 bash run06.sh ablate
+STEPS=1000 bash run.sh ablate
 ```
 Сравните original-stress и augmented-stress, затем original-validation и
 augmented-validation. Одинаковый бюджет шагов и размер батча, одинаковый
@@ -67,7 +71,7 @@ unnecessary_clarify_on_ok в report.json. Высокий group_exact при ух
 
 Финальное сравнение исходной модели и полного адаптера после выбора настроек:
 ```bash
-bash run06.sh final
+bash run.sh final
 ```
 Не используйте test для подбора гиперпараметров. До запуска на роботе
 проверьте реальные голосовые команды и ограничения планировщика отдельно.

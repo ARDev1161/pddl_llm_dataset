@@ -19,7 +19,7 @@ not an independent real-world benchmark. Only complete groups count toward
 group_exact, and every response in a group must be correct. Validation and
 test still measure held-out domains. Use the stress set for diagnostics only.
 
-## Qwen3-0.6B on a 16 GB NVIDIA GPU (0.5)
+## Qwen3-1.7B on a 16 GB NVIDIA GPU (0.5)
 
 In a fresh Python 3.11 or 3.12 venv install a CUDA-enabled PyTorch build
 compatible with your card and driver (https://pytorch.org/get-started/locally/).
@@ -27,10 +27,10 @@ Then run from this directory:
 
 ```sh
 python -m pip install -r requirements-train.txt
-bash run06.sh smoke
-bash run06.sh train
+bash run.sh smoke
+bash run.sh train
 # Only once the configuration has been selected:
-bash run06.sh final
+bash run.sh final
 ```
 
 If upgrading a prior checkout, regenerate with `python -m pddl_llm.generate`
@@ -38,7 +38,7 @@ before starting. The ZIP already includes the expanded corpus. Smoke checks
 BF16, trains two steps and reloads the adapter. Train runs base and tuned
 NF4 inference on validation and two small diagnostic sets. Final evaluates
 both models on the frozen test set. Use RUN_DIR=runs/another-name for a
-separate experiment. Reports and raw predictions are under runs/q06.
+separate experiment. Reports and raw predictions are under runs/q17.
 For a fair hardware comparison measure latency again after GGUF conversion.
 
 Start at batch 2, accumulation 8, LR 1e-4, rank 16 and two epochs.
@@ -56,7 +56,7 @@ PDDL validation cannot measure actual autonomy. The 33 hand-authored probe
 rows check the added distinctions in known domains. Keep these and the 36
 controls out of training. The separate validation and test files are unchanged
 from v0.3. Sources for model formatting and quantization:
-https://huggingface.co/Qwen/Qwen3-0.6B and
+https://huggingface.co/Qwen/Qwen3-1.7B and
 https://huggingface.co/docs/peft/developer_guides/quantization .
 
 ## Quick start
@@ -147,7 +147,7 @@ source .venv/bin/activate
 # Install PyTorch for your CUDA driver in this venv, then:
 pip install -r requirements-train.txt
 # Smoke run first (small data and very few steps):
-python -m pddl_llm.train --config configs/qwen3_0.6b.json --output runs/smoke --limit 64 --max-steps 2
+python -m pddl_llm.train --config configs/qwen3_1.7b.json --output runs/smoke --limit 64 --max-steps 2
 # Full baseline and training for each size:
 python -m pddl_llm.benchmark --backend hf --model Qwen/Qwen3-1.7B --quant4 --out runs/1.7b-base-val
 python -m pddl_llm.train --config configs/qwen3_1.7b.json --output runs/1.7b
@@ -157,7 +157,7 @@ python -m pddl_llm.benchmark --backend hf --model Qwen/Qwen3-1.7B --adapter runs
 Configurations use Qwen/Qwen3-0.6B, Qwen/Qwen3-1.7B and
 Qwen/Qwen3-4B-Instruct-2507 (dedicated non-thinking variant; this is not a
 controlled comparison of identical training generations). All use NF4,
-BF16 compute, double quantization, rank 16, alpha 32, two epochs for 0.6B and three for the larger models,
+BF16 compute, double quantization, rank 16, alpha 32, two epochs for 0.6B and 1.7B and three for 4B,
 effective batch 16, assistant-only loss and non-thinking chat template.
 Prompt and answer are never silently truncated; increase max_length if an
 example exceeds the context. Lower batch size on OOM. The scripts require
