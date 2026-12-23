@@ -75,3 +75,36 @@ bash run.sh final
 ```
 Не используйте test для подбора гиперпараметров. До запуска на роботе
 проверьте реальные голосовые команды и ограничения планировщика отдельно.
+
+## Дообучение под формат робота (nl_goal)
+
+Модель учится на том же промпте, что nl_goal даёт ей на роботе (объекты с ASCII-метками,
+команда с разметкой `[=метка]`, ответ `(and ...)` или `NONE`). Промпты строит код самого
+nl_goal: утилита `nl_prompt` из robot_planner (`feature/map-planning`).
+
+```sh
+cd ~/projects/promwad/Beerbot/ai/pddl_llm_dataset && git pull
+# 1. nl_prompt из robot_planner (g++, nlohmann-json; ROS не нужен)
+scripts/build_nl_prompt.sh /mnt/raid/projects/promwad/Beerbot/beerbot_ws/robot_planner-humble-fix
+# 2. датасет (JSONL нет в git) и перевод в формат робота
+python -m pddl_llm.generate
+python -m pddl_llm.runtime --nl-prompt build/nl_prompt \
+    --robot-domain /mnt/raid/projects/promwad/Beerbot/beerbot_ws/robot_planner-humble-fix/pddl/domain.pddl \
+    --out dataset/runtime
+# 3. обучение (~1 ч на RTX 5060 Ti, 11.8 ГБ видеопамяти); torch с CUDA 13.x требует:
+export BNB_CUDA_VERSION=130
+../.venv-train/bin/python -m pddl_llm.train --config configs/qwen3_1.7b_runtime.json \
+    --data dataset/runtime --output ../runs/qwen3_1.7b_runtime_v2
+# 4. оценка (без грамматики, жадно): отложенные домены, новые формулировки робота, реальные фразы
+for D in validation robot_eval robot_real; do
+  ../.venv-train/bin/python -m pddl_llm.runtime_eval --model ../Qwen3-1.7B \
+      --adapter ../runs/qwen3_1.7b_runtime_v2/adapter --data dataset/runtime/$D.jsonl \
+      --out ../runs/eval/v2-$D.json 2>/dev/null | tail -1
+done
+```
+
+Наборы: `train` (строки датасета + 5000 фраз домена робота из `pddl_llm/robot_phrases.py`),
+`validation`/`test` (отложенные домены), `robot_eval` (200 фраз робота по шаблонам, которых
+нет в обучении), `robot_real` (фразы, которые операторы писали роботу). Первый адаптер
+(`../runs/qwen3_1.7b_runtime`, до v2-фраз): validation 83.6%, 15 команд робота 15/15.
+Реальные фразы с робота копятся в `~/.ros/robot_planner/nl_log.jsonl` (nl_goal).
