@@ -96,14 +96,18 @@ export BNB_CUDA_VERSION=130
 ../.venv-train/bin/python -m pddl_llm.train --config configs/qwen3_1.7b_runtime.json \
     --data dataset/runtime --output ../runs/qwen3_1.7b_runtime_v2
 # 4. оценка (без грамматики, жадно): отложенные домены, новые формулировки робота, реальные фразы
-for D in validation robot_eval robot_real; do
+for D in validation robot_eval robot_eval_i18n robot_real; do
   ../.venv-train/bin/python -m pddl_llm.runtime_eval --model ../Qwen3-1.7B \
       --adapter ../runs/qwen3_1.7b_runtime_v2/adapter --data dataset/runtime/$D.jsonl \
       --out ../runs/eval/v2-$D.json 2>/dev/null | tail -1
 done
 ```
 
-Наборы: `train` (строки датасета + 5000 фраз домена робота из `pddl_llm/robot_phrases.py`),
+Наборы: `train` (~16.3 тыс.: строки датасета на en/ru/sr + 5000 фраз робота на русском из
+`pddl_llm/robot_phrases.py` + 3000 фраз робота на en/sr/pl/lv/de и 2400 фраз домена
+«офисный сервис» (отнести вещь человеку/в комнату, открыть дверь, включить свет,
+сфотографировать) на шести языках из `pddl_llm/robot_phrases_i18n.py`), `robot_eval_i18n`
+(200 фраз робота на en/sr/pl/lv/de по шаблонам, которых нет в обучении),
 `validation`/`test` (отложенные домены), `robot_eval` (200 фраз робота по шаблонам, которых
 нет в обучении), `robot_real` (фразы, которые операторы писали роботу). Первый адаптер
 (`../runs/qwen3_1.7b_runtime`, до v2-фраз): validation 83.6%, 15 команд робота 15/15.

@@ -16,8 +16,10 @@ augmentation groups) and goals with negative literals (no "not" in the grammar).
 
 Plus synthetic rows for the robot's own domain (pddl_llm.robot_phrases: zone names in
 their cases, synonyms, numbered zones, people, noise, hard negatives), which the generated
-domains do not cover, and two robot-only eval files: robot_eval (templates never used in
-training) and robot_real (phrases operators actually typed).
+domains do not cover; the same in English, Serbian, Polish, Latvian and German plus an
+office-service domain with other task types (pddl_llm.robot_phrases_i18n); and robot-only
+eval files: robot_eval / robot_eval_i18n (templates never used in training) and
+robot_real (phrases operators actually typed).
 
   python -m pddl_llm.runtime --nl-prompt /path/to/nl_prompt \\
       --robot-domain /path/to/robot_planner/pddl/domain.pddl --out dataset/runtime
@@ -27,7 +29,7 @@ from collections import Counter
 from pathlib import Path
 from .core import read_jsonl, write_jsonl
 from .domains import domain_for
-from . import robot_phrases
+from . import robot_phrases, robot_phrases_i18n
 
 SKIP_CASES = ("landmark", "conflict", "clarify", "resolve", "cancel", "unclear_again", "either", "direct",
               "unknown_object", "chat_everyday")
@@ -69,7 +71,9 @@ def main():
     p.add_argument("--robot-domain", required=True, help="robot_planner pddl/domain.pddl")
     p.add_argument("--data", default="dataset")
     p.add_argument("--out", default="dataset/runtime")
-    p.add_argument("--robot-rows", type=int, default=5000, help="synthetic robot-domain rows in train")
+    p.add_argument("--robot-rows", type=int, default=5000, help="Russian robot-domain rows in train")
+    p.add_argument("--robot-i18n-rows", type=int, default=3000, help="en/sr/pl/lv/de robot-domain rows in train")
+    p.add_argument("--service-rows", type=int, default=2400, help="office-service domain rows in train (6 languages)")
     p.add_argument("--robot-eval-rows", type=int, default=200, help="held-out robot-domain phrasing (eval only)")
     a = p.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -87,6 +91,10 @@ def main():
         if split == "train" and a.robot_rows:
             jobs += [(f"robot-{i:05}", w) for w, i in
                      robot_phrases.rows(robot_domain, a.robot_rows, 20261222, robot_phrases.TRAIN)]
+            jobs += [(f"robot-{lang}-{i:05}", w) for w, (lang, i) in
+                     robot_phrases_i18n.robot_rows(robot_domain, a.robot_i18n_rows, 20261224, robot_phrases_i18n.TRAIN)]
+            jobs += [(f"service-{lang}-{i:05}", w) for w, (lang, i) in
+                     robot_phrases_i18n.service_rows(a.service_rows, 20261225)]
         rows, failed = [], Counter()
         for rid, res in convert(jobs, a.nl_prompt):
             if res["ok"]:
@@ -102,9 +110,12 @@ def main():
         report[split] = {"rows": len(rows), "none": none, "skipped_cases": dict(skipped), "failed": dict(failed)}
         print(split, json.dumps(report[split], ensure_ascii=False))
     # Robot-domain evaluation only: unseen phrasing (EVAL templates) and real operator phrases.
+    i18n_eval = ((w, f"{lang}-{i}") for w, (lang, i) in
+                 robot_phrases_i18n.robot_rows(robot_domain, 200, 20261226, robot_phrases_i18n.EVAL))
     for name, gen in (("robot_eval", robot_phrases.rows(robot_domain, a.robot_eval_rows, 20261223, robot_phrases.EVAL)),
+                      ("robot_eval_i18n", i18n_eval),
                       ("robot_real", robot_phrases.real_rows(robot_domain))):
-        jobs = [(f"{name}-{i:04}", w) for w, i in gen]
+        jobs = [(f"{name}-{i}", w) for w, i in gen]
         rows, failed = [], Counter()
         for rid, res in convert(jobs, a.nl_prompt):
             if res["ok"]:
