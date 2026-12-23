@@ -4,6 +4,81 @@ Natural language → typed PDDL final-state goals for mobile robots. Intended fo
 Qwen3 0.6B / 1.7B / 4B and deployment next to ROS 2 PlanSys2 on RB3 Gen 2.
 The LLM does **not** generate or execute robot actions.
 
+## Версия 0.6: фразы из чата BeerBot
+
+1440 строк train (480 на язык) взяты из реальных сообщений оператора роботу
+(22.12.2026), на которых перевод фразы в цель ошибался (`pddl_llm/chat.py`):
+
+- `chat_question` → `unsupported`: вопросы о роботе или карте, где названо место,
+  но задачи нет: «Что сейчас находится в X?», «Какие зоны соседние с X?»,
+  «Сколько заряда в батарее?», «Где ты находишься и какие зоны соседние?»;
+- `chat_alias` → `ok`: метки зон на карте английские или короткие (`wc`,
+  `openspace`, `meeting room`, `charger`…), а оператор пишет обычное слово в
+  падеже: «Езжай к туалетам», «Поезжай в переговорку», «Вернись на зарядку»;
+- `chat_everyday` → `unknown_object`: обычная вещь, которой нет в мире: «Найди
+  ключи в X», «Принеси мой зонт в X».
+
+Примерно треть таких строк пишет метки без «ёлочек». Обрывки фраз («Ну туда»)
+не добавлены: здесь `clarify` — это выбор из двух кандидатов, а у обрывка их нет.
+Эти строки заменяют равномерно часть обычных строк train (single, compound,
+navigation, negative, landmark, already теряют по ~20%), а случайный поток не
+сдвигается, поэтому validation и test совпадают с 0.5 байт в байт.
+
+## Версия 0.5 и сравнение аугментаций
+
+[Инструкция на русском](TRAIN_RU.md). При переходе с 0.4 заново запустите генератор.
+The first 21,000 training rows match v0.4. We append 1,500 groups of six
+(base, rewording, shuffled facts and schema, ID renaming, changed grounding,
+blocked path). This adds 9,000 rows. Rewording is template based. Entity
+renaming updates facts, witnesses and goals. In the blocked cup case, the only
+verified empty cup is inaccessible. The model should not substitute another cup.
+
+The 180 generated stress examples contain 30 separate groups with held-out
+phrases and seeds in known domains. This is a diagnostic of consistency,
+not an independent real-world benchmark. Only complete groups count toward
+group_exact, and every response in a group must be correct. Validation and
+test still measure held-out domains. Use the stress set for diagnostics only.
+
+## Qwen3-1.7B on a 16 GB NVIDIA GPU (0.5)
+
+In a fresh Python 3.11 or 3.12 venv install a CUDA-enabled PyTorch build
+compatible with your card and driver (https://pytorch.org/get-started/locally/).
+Then run from this directory:
+
+```sh
+python -m pip install -r requirements-train.txt
+bash run.sh smoke
+bash run.sh train
+# Only once the configuration has been selected:
+bash run.sh final
+```
+
+If upgrading a prior checkout, regenerate with `python -m pddl_llm.generate`
+before starting. The ZIP already includes the expanded corpus. Smoke checks
+BF16, trains two steps and reloads the adapter. Train runs base and tuned
+NF4 inference on validation and two small diagnostic sets. Final evaluates
+both models on the frozen test set. Use RUN_DIR=runs/another-name for a
+separate experiment. Reports and raw predictions are under runs/q17.
+For a fair hardware comparison measure latency again after GGUF conversion.
+
+Start at batch 2, accumulation 8, LR 1e-4, rank 16 and two epochs.
+On OOM try 1 x 16. Monitor exact goal accuracy, false accepts and unnecessary
+questions together. Compare against a one-epoch run if validation worsens.
+The best validation loss checkpoint is reloaded. Loss alone does not measure
+goal correctness. This configuration has not been tested on a GPU here.
+
+The original 15k rows remain at the front of train. Full training uses
+Trainer's shuffled sampler. A prefix-only --limit run misses all added rows.
+New rows cover docking (2,412), exact colour, correction, missing or blocked
+objects (2,388), and multi-object or return goals (1,200). The docking model
+assumes instantaneous abstract actions, no battery drain and a single dock.
+PDDL validation cannot measure actual autonomy. The 33 hand-authored probe
+rows check the added distinctions in known domains. Keep these and the 36
+controls out of training. The separate validation and test files are unchanged
+from v0.3. Sources for model formatting and quantization:
+https://huggingface.co/Qwen/Qwen3-1.7B and
+https://huggingface.co/docs/peft/developer_guides/quantization .
+
 ## Quick start
 
 Python 3.10+; data generation, validation and offline scoring use only the
@@ -22,16 +97,16 @@ JSONL files with the command above. The oracle benchmark feeds the reference
 answer back into the scorer; its 100% result is a **scorer sanity check, not
 a trained-model result**.
 
-## Dataset v0.1
+## Dataset v0.5
 
 | Split | Rows | English | Russian | Serbian (Latin) | Domains |
 |---|---:|---:|---:|---:|---:|
-| train | 15000 | 5000 | 5000 | 5000 | 8 |
+| train | 30000 | 10000 | 10000 | 10000 | 10 |
 | validation | 1500 | 500 | 500 | 500 | 2 |
-| test | 2000 | 668 | 666 | 666 | 3 |
+| test | 2000 | 667 | 667 | 666 | 3 |
 
 Train: home_delivery, warehouse, mailroom, patrol, cleaning, maintenance,
-access_control, inventory. Validation: hospital_supply, greenhouse.
+access_control, inventory, mapping, docking. Validation: hospital_supply, greenhouse.
 Test: lab_custody, field_survey, factory_quality. Domain names, predicate
 signatures and definitions are not shared across splits as complete domains.
 Several mechanics are intentionally shared; lab_custody adds an assignment
@@ -40,8 +115,8 @@ not a fully independent natural-language or arbitrary-PDDL benchmark**.
 
 There are navigation, simple, compound, negative, dialogue-reference, ambiguous,
 unknown-object, unsupported temporal/off-domain, contradictory and disconnected
-navigation requests. Approximately 75% have executable goals; the remaining
-25% are divided among five non-ok statuses. Each row stores command and world
+navigation requests. Approximately 78% have executable goals; the remaining
+22% are divided among six non-ok statuses. Each row stores command and world
 metadata, including a witness plan for OK cases, or a formal candidate for
 unreachable/conflict cases. Input contains only schema, object IDs/labels,
 initial facts, history and user request.
@@ -74,10 +149,10 @@ Export any formal case as standard typed STRIPS PDDL for Fast Downward / VAL:
 ```sh
 python -m pddl_llm.problem dataset/test.jsonl test-00001 /tmp/problem.pddl
 # Select an ID with status ok/conflict/unreachable; use the matching domains/*.pddl.
-python /path/to/fast-downward.py domains/field_survey.pddl /tmp/problem.pddl --search 'astar(lmcut())'
+python /path/to/fast-downward.py /tmp/problem.pddl.domain.pddl /tmp/problem.pddl --search 'astar(lmcut())'
 ```
 
-Use the matching domain from the row, not necessarily field_survey. External
+Use the emitted companion domain because some examples rename predicates. External
 planner binaries are optional and not bundled. This release has not been
 verified with external VAL or Fast Downward.
 
@@ -92,7 +167,7 @@ source .venv/bin/activate
 # Install PyTorch for your CUDA driver in this venv, then:
 pip install -r requirements-train.txt
 # Smoke run first (small data and very few steps):
-python -m pddl_llm.train --config configs/qwen3_0.6b.json --output runs/smoke --limit 64 --max-steps 2
+python -m pddl_llm.train --config configs/qwen3_1.7b.json --output runs/smoke --limit 64 --max-steps 2
 # Full baseline and training for each size:
 python -m pddl_llm.benchmark --backend hf --model Qwen/Qwen3-1.7B --quant4 --out runs/1.7b-base-val
 python -m pddl_llm.train --config configs/qwen3_1.7b.json --output runs/1.7b
@@ -102,7 +177,7 @@ python -m pddl_llm.benchmark --backend hf --model Qwen/Qwen3-1.7B --adapter runs
 Configurations use Qwen/Qwen3-0.6B, Qwen/Qwen3-1.7B and
 Qwen/Qwen3-4B-Instruct-2507 (dedicated non-thinking variant; this is not a
 controlled comparison of identical training generations). All use NF4,
-BF16 compute, double quantization, rank 16, alpha 32, three epochs,
+BF16 compute, double quantization, rank 16, alpha 32, two epochs for 0.6B and 1.7B and three for 4B,
 effective batch 16, assistant-only loss and non-thinking chat template.
 Prompt and answer are never silently truncated; increase max_length if an
 example exceeds the context. Lower batch size on OOM. The scripts require
@@ -155,22 +230,89 @@ task and not implemented. Runtime architecture:
 4. Revalidate at execution time (world state can change). A syntactically
    valid, solvable goal is not necessarily the user's intended goal.
 
-## Known limitations and next steps
+## Deterministic decisions and minimal clarification (0.3)
 
-Synthetic **template-authored** commands, not crowdsourced or model-paraphrased;
-object aliases use independent inventory labels, room names and codes, but natural-language variety is limited. The
-formal labels and witnesses are verified programmatically, but there has
-been no independent bilingual annotation of every utterance. Serbian is
-Latin script only. The domains are compact, symmetric navigation graph models,
-mostly single-robot, shared types and action mechanisms; exact split separation
-does not prevent template leakage. Initial-state facts include only a few
-objects, and multi-turn cases cover simple reference resolution. No real
-BeerBot domain or real ASR errors have been included yet. The goal generator,
-validator and scorer are tested; model quality, GPU training memory/time,
-external planner compatibility, GGUF conversion and RB3 throughput are not
-measured. Before production, add a manually reviewed blind evaluation using
-real robot domains, colloquial commands and ASR transcripts. Keep the final
-test frozen; never train on validation/test or tune on final test metrics.
+The model proposes a task. The caller owns the verified world snapshot, explicit
+constraints, cancellation state, dialogue history and the set of admissible goals.
+Never derive that set from a single unverified answer. Use policy.gate with a
+collection of parsed literal sets and policy.cup_decision for a grounded cup
+request. Neither invokes ROS. The caller must supply explicit filters, remember
+the previously delivered ID, recheck observations and pass the result to the
+real planner. The generic gate checks admissibility and bounded feasibility.
+It does not infer arbitrary language constraints or guarantee LLM accuracy.
+
+* Unspecified preferences are optional. A generic cup request uses the nearest
+  verified empty cup with a feasible delivery path. Distance counts graph hops
+  from the robot, ties use lexical object ID. Explicit constraints restrict
+  candidates before ranking. No matching cup, unknown requester or no feasible
+  plan triggers one question. A timeout triggers a planner retry, never a claim
+  of impossibility. A correction excludes the prior cup and keeps the recipient.
+* Only clarify adds slot and choices to the normal JSON schema. Example:
+  `{"status":"clarify","goal":null,"slot":"destination","choices":["l1","l2"]}`.
+  The renderer asks one short question in the user's language. A fully resolved
+  trusted goal overrides a needless clarification. For the same pending question
+  pass pending=True to wait instead of repeating it. Clear pending on new facts,
+  a different blocker or a new task. cancelled clears the task. Other failures
+  use one localized explanation and question. Never execute a null goal.
+* The train split includes 450 cup deliveries and 450 corresponding corrections.
+  Dialogue IDs link alternative turns and direct contrasts, not a chronological
+  transcript. Only input is fed to the model. Clarify rate and unnecessary_clarify_on_ok
+  measure proposed questions, before the policy. Exact clarification scoring
+  includes the requested slot and ordered choices. The oracle only tests scoring.
+* Supported clarification slots are limited to two candidates or map mode.
+  The user-facing renderer is deterministic. A full voice dialogue loop and a
+  production semantic-map adapter are still external responsibilities.
+
+## Dataset checks inherited from 0.2
+
+The three standard splits contain 33,500 rows. **dataset/control.jsonl** adds
+36 hand-authored checks outside those splits, including held-out mapping
+phrases. Run them separately with
+`python -m pddl_llm.benchmark --backend hf --model Qwen/Qwen3-1.7B --data dataset/control.jsonl --out runs/control`.
+The controls reuse known domains. They measure phrasing transfer, not new domains.
+
+* Dataset audit replays the source seed, checks goal entities against labels
+  and dialogue corrections, and resolves landmark locations from typed facts.
+  Unknown objects come from the same label generator as real objects.
+* 864 deliberately satisfied goals in the three splits use the case `already`.
+  All other OK rows require action. The negative-navigation goal leaves the
+  choice of destination to the planner.
+* Per-row aliases randomize robot position and target predicate names.
+  Use domain_for(row) and the problem exporter with the companion domain.
+* No shared complete request after case folding and replacing quoted labels.
+  This criterion allows repeated subphrases and shared grammar. Reproducibility
+  is tested with different PYTHONHASHSEED values on Python 3.12.
+* The speech noise flag means a synthetic hesitation and punctuation/case
+  variation. It does not model full ASR error distributions.
+* The validator detects tampering and some grounding errors. Replaying a
+  template cannot independently establish what a human intended. The scripts
+  have not been trained on real utterances, integrated with ROS or tested on hardware.
+
+## Mapping contract
+
+The train split reserves 1,200 examples for mapping (408 build, 408 rebuild,
+204 unsupported and 180 dialogue turns). The domain uses one new job per invocation. The robot
+starts at its current pose without a list of rooms. Build requires both
+covered and saved, allowing reuse of an existing map. Rebuild adds fresh,
+so only start-empty can satisfy it, even with a verified old map on disk.
+Examples in this dataset use synthetic job IDs. Generate unique IDs at runtime.
+
+For a confirmed rebuild, call require_mapping_goal before dispatch. Never
+infer the confirmed operation solely from the model's proposed predicates.
+An executor must start a new empty SLAM session without importing the previous
+pose graph, occupancy grid or observations. Keep the prior version separate.
+Explore reachable frontiers with Nav2, check localization, coverage and
+unresolved passages. A timeout, blocked passage, sensor failure, cancellation
+or a single empty frontier result cannot establish completion. If access is
+uncertain, report partial progress and ask for assistance. No planner can
+prove the absence of hidden rooms from finite sensor observations.
+
+Only commit a verified new version after full coverage. Keep a rollback copy.
+The completion_allowed function checks an executor evidence record. It does
+not implement SLAM, frontier detection, map storage or the PlanSys2 action
+server. The landmark examples use synthetic object-to-zone observations.
+Live semantic_map integration is outside this dataset. Rebuild downstream
+zones and object observations for the new map revision before reusing them.
 
 References: https://huggingface.co/Qwen/Qwen3-1.7B ,
 https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507 ,

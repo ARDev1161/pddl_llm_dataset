@@ -12,3 +12,11 @@ jobs:
       - run: python -m pddl_llm.generate
       - run: python -m pddl_llm.validate --bfs-sample 3
       - run: python -m pddl_llm.benchmark --backend oracle --data dataset/test.jsonl --out runs/oracle
+      - run: PYTHONHASHSEED=43 python -m pddl_llm.generate --root /tmp/repro
+      - run: diff dataset/manifest.json /tmp/repro/dataset/manifest.json
+      - run: git diff --exit-code -- dataset/manifest.json domains
+      - run: python -m pddl_llm.benchmark --backend oracle --data dataset/control.jsonl --out runs/control
+      - run: bash -n run06.sh
+      - run: python -m pddl_llm.benchmark --backend oracle --data dataset/probe.jsonl --out runs/probe
+      - run: cmp dataset/stress.jsonl /tmp/repro/dataset/stress.jsonl
+      - run: python -m pddl_llm.benchmark --backend oracle --data dataset/stress.jsonl --out runs/stress

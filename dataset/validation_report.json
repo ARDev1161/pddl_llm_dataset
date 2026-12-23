@@ -1,44 +1,60 @@
 {
   "train": {
-    "count": 15000,
+    "templates": 2990,
+    "extras": {
+      "aliased": 2792,
+      "disfluency": 1183,
+      "empty_plan": 525
+    },
+    "count": 30000,
     "status": {
-      "ok": 11280,
-      "unknown_object": 744,
-      "conflict": 744,
-      "unreachable": 744,
-      "clarify": 744,
-      "unsupported": 744
+      "ok": 22502,
+      "clarify": 871,
+      "conflict": 690,
+      "unreachable": 2787,
+      "unknown_object": 1527,
+      "unsupported": 1494,
+      "cancelled": 129
     },
     "langs": {
-      "en": 5000,
-      "sr": 5000,
-      "ru": 5000
+      "sr": 10000,
+      "en": 10000,
+      "ru": 10000
     },
     "domains": [
       "access_control",
       "cleaning",
+      "docking",
       "home_delivery",
       "inventory",
       "mailroom",
       "maintenance",
+      "mapping",
       "patrol",
       "warehouse"
     ]
   },
   "validation": {
+    "templates": 483,
+    "extras": {
+      "aliased": 407,
+      "disfluency": 166,
+      "empty_plan": 75
+    },
     "count": 1500,
     "status": {
-      "ok": 1140,
-      "unknown_object": 72,
-      "clarify": 72,
-      "unreachable": 72,
-      "conflict": 72,
-      "unsupported": 72
+      "ok": 1084,
+      "unreachable": 75,
+      "unsupported": 75,
+      "clarify": 99,
+      "conflict": 75,
+      "unknown_object": 75,
+      "cancelled": 17
     },
     "langs": {
-      "sr": 500,
+      "en": 500,
       "ru": 500,
-      "en": 500
+      "sr": 500
     },
     "domains": [
       "greenhouse",
@@ -46,19 +62,26 @@
     ]
   },
   "test": {
+    "templates": 621,
+    "extras": {
+      "aliased": 516,
+      "disfluency": 211,
+      "empty_plan": 99
+    },
     "count": 2000,
     "status": {
-      "ok": 1505,
-      "unknown_object": 99,
-      "conflict": 99,
-      "unreachable": 99,
+      "ok": 1471,
       "unsupported": 99,
-      "clarify": 99
+      "conflict": 99,
+      "clarify": 117,
+      "unknown_object": 99,
+      "cancelled": 16,
+      "unreachable": 99
     },
     "langs": {
-      "sr": 666,
-      "ru": 666,
-      "en": 668
+      "ru": 667,
+      "en": 667,
+      "sr": 666
     },
     "domains": [
       "factory_quality",

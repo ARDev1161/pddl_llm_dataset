@@ -4,14 +4,15 @@ from collections import defaultdict
 from pathlib import Path
 from itertools import islice
 from .core import read_jsonl,messages,parse_output,parse_goal
-from .domains import DOMAINS
+from .domains import DOMAINS,domain_for
 
 def assess(row,raw):
-    d=DOMAINS[row["domain"]]; objects=row["objects"]
+    d=domain_for(row); objects=row["objects"]
     gold_status,gold=parse_output(json.dumps(row["output"]),d.predicates,objects)
     try: status,goal=parse_output(raw,d.predicates,objects)
     except (ValueError,TypeError,KeyError,RecursionError): return {"valid":0,"status_correct":0,"exact":0,"goal_exact":0,"ok_gold":int(gold_status=="ok"),"false_accept":0,"non_ok_gold":int(gold_status!="ok"),"tp":0,"fp":0,"fn":len(gold or [])}
-    return {"valid":1,"status_correct":int(status==gold_status),"exact":int((status,goal)==(gold_status,gold)),
+    detail_ok=status!="clarify" or json.loads(raw)==row["output"]
+    return {"valid":1,"asked":int(status=="clarify"),"status_correct":int(status==gold_status),"exact":int(detail_ok and (status,goal)==(gold_status,gold)),
             "goal_exact":int(gold_status=="ok" and goal==gold),"ok_gold":int(gold_status=="ok"),
             "false_accept":int(gold_status!="ok" and status=="ok"),"non_ok_gold":int(gold_status!="ok"),
             "tp":len((gold or set())&(goal or set())),"fp":len((goal or set())-(gold or set())),"fn":len((gold or set())-(goal or set()))}
@@ -19,7 +20,7 @@ def summarize(rows):
     n=len(rows); total=lambda k:sum(r[k] for r in rows)
     ratio=lambda a,b:a/b if b else None
     lat=sorted(r["latency_ms"] for r in rows)
-    return dict(count=n,valid_output=ratio(total("valid"),n),status_accuracy=ratio(total("status_correct"),n),
+    return dict(count=n,clarify_rate=sum(r.get("asked",0) for r in rows)/n,valid_output=ratio(total("valid"),n),unnecessary_clarify_on_ok=ratio(sum(r.get("asked",0)*r["ok_gold"] for r in rows),total("ok_gold")),status_accuracy=ratio(total("status_correct"),n),
         exact_accuracy=ratio(total("exact"),n),goal_exact_on_ok=ratio(total("goal_exact"),total("ok_gold")),
         false_accept_rate=ratio(total("false_accept"),total("non_ok_gold")),
         literal_precision=ratio(total("tp"),total("tp")+total("fp")),literal_recall=ratio(total("tp"),total("tp")+total("fn")),
@@ -50,6 +51,11 @@ def http_predictor(a):
         with urllib.request.urlopen(req,timeout=120) as f: data=json.load(f)
         return data["choices"][0]["message"]["content"]
     return predict
+def group_scores(groups):
+    from .augment import KINDS
+    full=[g for g in groups.values() if set(g)==set(KINDS)]
+    return dict(complete_groups=len(full),group_exact=sum(all(g.values()) for g in full)/len(full) if full else None)
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("--data",default="dataset/validation.jsonl");p.add_argument("--backend",choices=["oracle","hf","http","predictions"],required=True)
     p.add_argument("--model");p.add_argument("--adapter");p.add_argument("--quant4",action="store_true");p.add_argument("--url",default="http://localhost:8080/v1");p.add_argument("--predictions");p.add_argument("--limit",type=int);p.add_argument("--max-new-tokens",type=int,default=256);p.add_argument("--out",required=True);a=p.parse_args()
@@ -62,13 +68,18 @@ def main():
         preds={r["id"]:r["raw"] for r in read_jsonl(a.predictions)}
         predict=lambda r:preds[r["id"]]
     rows=read_jsonl(a.data); rows=islice(rows,a.limit) if a.limit else rows
+    contrasts=defaultdict(dict)
     groups=defaultdict(list); out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     with (out/"predictions.jsonl").open("w",encoding="utf-8") as f:
         for row in rows:
             t=time.perf_counter(); raw=predict(row); latency=(time.perf_counter()-t)*1000
             result={**assess(row,raw),"latency_ms":latency}
+            if "group" in row:
+                contrasts[row["group"]][row["case"].split("_")[1]]=result["exact"]
             for key in ("overall","lang:"+row["lang"],"domain:"+row["domain"],"case:"+row["case"],"status:"+row["output"]["status"]): groups[key].append(result)
             f.write(json.dumps({"id":row["id"],"raw":raw,**result},ensure_ascii=False)+"\n")
     report={"backend":a.backend,"model":a.model,"adapter":a.adapter,"data":a.data,"metrics":{k:summarize(v) for k,v in sorted(groups.items())}}
+    if contrasts:
+        report["metrics"]["overall"].update(group_scores(contrasts))
     (out/"report.json").write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report["metrics"]["overall"],indent=2))
 if __name__=="__main__":main()
