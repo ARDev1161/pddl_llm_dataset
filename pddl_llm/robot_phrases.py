@@ -32,6 +32,56 @@ RU = {
     "ресепшн": ("ресепшн", "ресепшн", "ресепшне", "ресепшна", "ресепшну", "ресепшном", "на"),
     "столовая": ("столовая", "столовую", "столовой", "столовой", "столовой", "столовой", "в"),
     "мастерская": ("мастерская", "мастерскую", "мастерской", "мастерской", "мастерской", "мастерской", "в"),
+    "кабинет": ("кабинет", "кабинет", "кабинете", "кабинета", "кабинету", "кабинетом", "в"),
+    "кабинет директора": ("кабинет директора", "кабинет директора", "кабинете директора", "кабинета директора",
+                          "кабинету директора", "кабинетом директора", "в"),
+    # home
+    "спальня": ("спальня", "спальню", "спальне", "спальни", "спальне", "спальней", "в"),
+    "гостиная": ("гостиная", "гостиную", "гостиной", "гостиной", "гостиной", "гостиной", "в"),
+    "ванная": ("ванная", "ванную", "ванной", "ванной", "ванной", "ванной", "в"),
+    "прихожая": ("прихожая", "прихожую", "прихожей", "прихожей", "прихожей", "прихожей", "в"),
+    "детская": ("детская", "детскую", "детской", "детской", "детской", "детской", "в"),
+    "балкон": ("балкон", "балкон", "балконе", "балкона", "балкону", "балконом", "на"),
+    "кладовка": ("кладовка", "кладовку", "кладовке", "кладовки", "кладовке", "кладовкой", "в"),
+    "гараж": ("гараж", "гараж", "гараже", "гаража", "гаражу", "гаражом", "в"),
+    # warehouse
+    "рампа": ("рампа", "рампу", "рампе", "рампы", "рампе", "рампой", "на"),
+    "участок упаковки": ("участок упаковки", "участок упаковки", "участке упаковки", "участка упаковки",
+                         "участку упаковки", "участком упаковки", "на"),
+    "стеллажи": ("стеллажи", "стеллажи", "стеллажах", "стеллажей", "стеллажам", "стеллажами", "к"),
+    "проход": ("проход", "проход", "проходе", "прохода", "проходу", "проходом", "в"),
+    # school
+    "класс": ("класс", "класс", "классе", "класса", "классу", "классом", "в"),
+    "аудитория": ("аудитория", "аудиторию", "аудитории", "аудитории", "аудитории", "аудиторией", "в"),
+    "библиотека": ("библиотека", "библиотеку", "библиотеке", "библиотеки", "библиотеке", "библиотекой", "в"),
+    "спортзал": ("спортзал", "спортзал", "спортзале", "спортзала", "спортзалу", "спортзалом", "в"),
+    "учительская": ("учительская", "учительскую", "учительской", "учительской", "учительской", "учительской", "в"),
+    # restaurant, shop
+    "зал": ("зал", "зал", "зале", "зала", "залу", "залом", "в"),
+    "бар": ("бар", "бар", "баре", "бара", "бару", "баром", "в"),
+    "терраса": ("терраса", "террасу", "террасе", "террасы", "террасе", "террасой", "на"),
+    "гардероб": ("гардероб", "гардероб", "гардеробе", "гардероба", "гардеробу", "гардеробом", "в"),
+    "торговый зал": ("торговый зал", "торговый зал", "торговом зале", "торгового зала", "торговому залу", "торговым залом", "в"),
+    "касса": ("касса", "кассу", "кассе", "кассы", "кассе", "кассой", "к"),
+    "примерочная": ("примерочная", "примерочную", "примерочной", "примерочной", "примерочной", "примерочной", "в"),
+    # factory, outdoor
+    "цех": ("цех", "цех", "цехе", "цеха", "цеху", "цехом", "в"),
+    "конвейер": ("конвейер", "конвейер", "конвейере", "конвейера", "конвейеру", "конвейером", "к"),
+    "проходная": ("проходная", "проходную", "проходной", "проходной", "проходной", "проходной", "на"),
+    "парковка": ("парковка", "парковку", "парковке", "парковки", "парковке", "парковкой", "на"),
+    "двор": ("двор", "двор", "дворе", "двора", "двору", "двором", "во"),
+    "сад": ("сад", "сад", "саду", "сада", "саду", "садом", "в"),
+    # hospital, hotel: eval only (HELD_OUT)
+    "палата": ("палата", "палату", "палате", "палаты", "палате", "палатой", "в"),
+    "аптека": ("аптека", "аптеку", "аптеке", "аптеки", "аптеке", "аптекой", "в"),
+    "пост медсестры": ("пост медсестры", "пост медсестры", "посту медсестры", "поста медсестры", "посту медсестры",
+                       "постом медсестры", "на"),
+    "процедурная": ("процедурная", "процедурную", "процедурной", "процедурной", "процедурной", "процедурной", "в"),
+    "регистратура": ("регистратура", "регистратуру", "регистратуре", "регистратуры", "регистратуре", "регистратурой", "в"),
+    "номер": ("номер", "номер", "номере", "номера", "номеру", "номером", "в"),
+    "бассейн": ("бассейн", "бассейн", "бассейне", "бассейна", "бассейну", "бассейном", "в"),
+    "ресторан": ("ресторан", "ресторан", "ресторане", "ресторана", "ресторану", "рестораном", "в"),
+    "прачечная": ("прачечная", "прачечную", "прачечной", "прачечной", "прачечной", "прачечной", "в"),
 }
 # Map zones: English label and the Russian words that may name it.
 ZONES = [
@@ -39,8 +89,42 @@ ZONES = [
     ("wc", ["туалет", "уборная"]), ("openspace", ["опенспейс"]), ("meeting room", ["переговорка"]),
     ("corridor", ["коридор"]), ("entrance", ["вход"]), ("storage", ["склад"]), ("lab", ["лаборатория"]),
     ("charger", ["зарядка", "база"]), ("server room", ["серверная"]), ("reception", ["ресепшн"]),
-    ("canteen", ["столовая"]), ("workshop", ["мастерская"]),
+    ("canteen", ["столовая"]), ("workshop", ["мастерская"]), ("cabinet", ["кабинет"]), ("director office", ["кабинет директора"]),
 ]
+# Premises of other kinds: the robot may work anywhere, so no map, room set or zone purpose
+# is special. Each world is one kind of premises (sometimes two mixed); hospital and hotel
+# words never appear in training (robot_eval_newmap measures maps the model has not seen).
+SETTINGS = {
+    "office": ZONES,
+    "home": [("kitchen", ["кухня"]), ("bedroom", ["спальня"]), ("living room", ["гостиная"]), ("bathroom", ["ванная"]),
+             ("hallway", ["прихожая"]), ("nursery", ["детская"]), ("balcony", ["балкон"]), ("pantry", ["кладовка"]),
+             ("garage", ["гараж"])],
+    "warehouse": [("loading dock", ["рампа"]), ("packing", ["участок упаковки"]), ("shelves", ["стеллажи"]),
+                  ("aisle", ["проход"]), ("storage", ["склад"]), ("office", ["офис"]), ("parking", ["парковка"])],
+    "school": [("classroom", ["класс"]), ("auditorium", ["аудитория"]), ("library", ["библиотека"]), ("gym", ["спортзал"]),
+               ("teachers room", ["учительская"]), ("canteen", ["столовая"]), ("corridor", ["коридор"]), ("entrance", ["вход"])],
+    "restaurant": [("dining hall", ["зал"]), ("bar", ["бар"]), ("terrace", ["терраса"]), ("cloakroom", ["гардероб"]),
+                   ("kitchen", ["кухня"]), ("wc", ["туалет"]), ("storage", ["склад"]), ("entrance", ["вход"])],
+    "shop": [("sales floor", ["торговый зал"]), ("checkout", ["касса"]), ("fitting room", ["примерочная"]),
+             ("storage", ["склад"]), ("entrance", ["вход"]), ("parking", ["парковка"])],
+    "factory": [("shop floor", ["цех"]), ("conveyor", ["конвейер"]), ("checkpoint", ["проходная"]), ("workshop", ["мастерская"]),
+                ("lab", ["лаборатория"]), ("storage", ["склад"]), ("yard", ["двор"])],
+    "outdoor": [("parking", ["парковка"]), ("yard", ["двор"]), ("garden", ["сад"]), ("entrance", ["вход"]), ("garage", ["гараж"])],
+    "hospital": [("ward", ["палата"]), ("pharmacy", ["аптека"]), ("nurse station", ["пост медсестры"]),
+                 ("treatment room", ["процедурная"]), ("registry", ["регистратура"]), ("corridor", ["коридор"]), ("lobby", ["холл"])],
+    "hotel": [("room", ["номер"]), ("pool", ["бассейн"]), ("restaurant", ["ресторан"]), ("laundry", ["прачечная"]),
+              ("reception", ["ресепшн"]), ("lobby", ["холл"]), ("parking", ["парковка"])],
+}
+HELD_OUT = ("hospital", "hotel")
+TRAIN_SETTINGS = tuple(k for k in SETTINGS if k not in HELD_OUT)
+# Kinds that come in several numbered instances ("палата 3", "кабинет 204") or with a proper
+# name ("переговорка Орион"); the robot must tell siblings apart by the number or name.
+NUMBERED = {"кабинет", "переговорка", "класс", "аудитория", "цех", "проход", "палата", "номер", "склад", "офис"}
+PROPER = {"переговорка": [("Орион", "Orion"), ("Альфа", "Alpha"), ("Байкал", "Baikal"), ("Сатурн", "Saturn"), ("Вега", "Vega")],
+          "кабинет": [("Альфа", "Alpha"), ("Бета", "Beta"), ("Север", "Sever")]}
+# The charging place: any name, and "база" only when the robot learned it.
+CHARGER_LABELS = ["charger", "dock", "docking station", "base", "home", "other", "station"]
+ID_SCHEMES = ["zone_{}", "room_{}", "area_{}", "loc{}", "z{}", "wp_{}", "place_{}"]
 # People: nom, acc, ins (за кем), gen
 PEOPLE = [("Иван", "Ивана", "Иваном", "Ивана"), ("Мария", "Марию", "Марией", "Марии"), ("Пётр", "Петра", "Петром", "Петра"),
           ("Анна", "Анну", "Анной", "Анны"), ("Олег", "Олега", "Олегом", "Олега"), ("Ольга", "Ольгу", "Ольгой", "Ольги"),
@@ -117,6 +201,7 @@ def _mention(z, form, cap=False):
             text = ("к " if w[6] == "к" else w[6] + " ") + (w[4] if w[6] == "к" else w[1])
         elif form == "at":
             text = ("у " + w[3]) if w[6] == "к" else (w[6] + " " + w[2])
+        text += z.get("suffix", "")
     elif z["n"] is not None and not z["label"]:
         num = str(z["n"])
         text = {"to": "в зону " + num, "at": "в зоне " + num, "acc": "зону " + num, "gen": "зоны " + num,
@@ -126,22 +211,44 @@ def _mention(z, form, cap=False):
     return text[0].upper() + text[1:] if cap else text
 
 
-def world(rng, templates):
+def world(rng, templates, settings=TRAIN_SETTINGS):
     """One robot-domain world + command -> (objects, command, goal with ids or None)."""
-    picks = rng.sample(ZONES, rng.randint(3, 7))
+    kinds = rng.sample(settings, 2 if len(settings) > 1 and rng.random() < .2 else 1)
+    pool = list({label: (label, words) for k in kinds for label, words in SETTINGS[k] if label != "charger"}.values())
+    picks = rng.sample(pool, min(len(pool), rng.randint(2, 8)))
+    if rng.random() < .5:
+        picks.append((rng.choice(CHARGER_LABELS), ["зарядка", "база"]))
+    entries = []  # (label, words, Russian suffix, label suffix)
+    for label, words in picks:
+        if words[0] in NUMBERED and rng.random() < .5:
+            nums = rng.sample(range(1, 13) if rng.random() < .6 else range(101, 420), rng.randint(1, 3))
+            entries += [(label, words, f" {n}", f" {n}") for n in nums]
+        elif words[0] in PROPER and rng.random() < .3:
+            for ru, en in rng.sample(PROPER[words[0]], rng.randint(1, 2)):
+                entries.append((label, words, " " + ru, " " + en))
+        else:
+            entries.append((label, words, "", ""))
+    scheme = rng.choice(ID_SCHEMES)
+    ids = rng.sample(range(1, 60), len(entries))
     zones = []
-    for i, (label, words) in enumerate(picks):
-        zid = f"zone_{rng.randint(1, 40)}{i}"
+    for (label, words, suffix, lsuffix), k in zip(entries, ids):
         style = rng.random()
-        if style < .12:   # unnamed zone: label = id
-            zones.append({"id": zid, "label": None, "ru": None, "n": int(zid.split("_")[1]), "names": []})
-        elif style < .45:  # Russian name on the map
+        if style < .12 and not suffix:   # unnamed zone: label = id
+            zones.append({"id": f"zone_{k}", "label": None, "ru": None, "n": k, "names": []})
+            continue
+        zid = scheme.format(k)
+        if style < .45:  # Russian name on the map
             ru = words[0]
-            zones.append({"id": zid, "label": ru, "ru": ru, "n": None, "names": words[1:]})
+            zones.append({"id": zid, "label": ru + suffix, "ru": ru, "n": None, "suffix": suffix,
+                          "names": [w + suffix for w in words[1:]]})
         else:  # English map label; the operator may still say a Russian word the robot learned
             learned = [w for w in words if rng.random() < .5]
             ru = rng.choice(learned) if learned and rng.random() < .6 else None
-            zones.append({"id": zid, "label": label, "ru": ru, "n": None, "names": learned})
+            zones.append({"id": zid, "label": label + lsuffix, "ru": ru, "n": None, "suffix": suffix,
+                          "names": [w + suffix for w in learned]})
+    while len(zones) < 3:  # templates name up to three zones
+        k = rng.choice([x for x in range(60, 99) if f"zone_{x}" not in [z["id"] for z in zones]])
+        zones.append({"id": f"zone_{k}", "label": None, "ru": None, "n": k, "names": []})
     people = [p for p in rng.sample(PEOPLE, rng.randint(0, 3))]
     usable = [t for t in templates if (people or "{p." not in t[0]) and (len(people) > 1 or "{q." not in t[0])
               and ("{n:" not in t[0] or any(z["n"] is not None for z in zones))]
@@ -181,10 +288,10 @@ def world(rng, templates):
     return objects, text, goal
 
 
-def rows(domain_text, n, seed, templates):
+def rows(domain_text, n, seed, templates, settings=TRAIN_SETTINGS):
     rng = random.Random(seed)
     for i in range(n):
-        objects, text, goal = world(rng, templates)
+        objects, text, goal = world(rng, templates, settings)
         yield {"domain": domain_text, "objects": objects, "command": text, "goal": goal, "language": "ru"}, i
 
 

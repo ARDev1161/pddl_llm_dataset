@@ -67,7 +67,98 @@ Z = {
              "pl": [("stołówka", "do stołówki", "w stołówce", "stołówkę")],
              "lv": [("ēdnīca", "uz ēdnīcu", "ēdnīcā", "ēdnīcu")],
              "de": [("Kantine", "in die Kantine", "in der Kantine", "die Kantine")]},
+ # Other premises. "{n}" keys come in numbered instances ("classroom 3", "sala 3").
+ "bedroom": {"en": [("bedroom", "to the bedroom", "in the bedroom", "the bedroom")],
+             "sr": [("spavaća soba", "u spavaću sobu", "u spavaćoj sobi", "spavaću sobu")],
+             "pl": [("sypialnia", "do sypialni", "w sypialni", "sypialnię")],
+             "lv": [("guļamistaba", "uz guļamistabu", "guļamistabā", "guļamistabu")],
+             "de": [("Schlafzimmer", "ins Schlafzimmer", "im Schlafzimmer", "das Schlafzimmer")]},
+ "living room": {"en": [("living room", "to the living room", "in the living room", "the living room")],
+                 "sr": [("dnevna soba", "u dnevnu sobu", "u dnevnoj sobi", "dnevnu sobu")],
+                 "pl": [("salon", "do salonu", "w salonie", "salon")],
+                 "lv": [("viesistaba", "uz viesistabu", "viesistabā", "viesistabu")],
+                 "de": [("Wohnzimmer", "ins Wohnzimmer", "im Wohnzimmer", "das Wohnzimmer")]},
+ "garage": {"en": [("garage", "to the garage", "in the garage", "the garage")],
+            "sr": [("garaža", "u garažu", "u garaži", "garažu")],
+            "pl": [("garaż", "do garażu", "w garażu", "garaż")],
+            "lv": [("garāža", "uz garāžu", "garāžā", "garāžu")],
+            "de": [("Garage", "in die Garage", "in der Garage", "die Garage")]},
+ "classroom {n}": {"en": [("classroom {n}", "to classroom {n}", "in classroom {n}", "classroom {n}")],
+                   "sr": [("učionica {n}", "u učionicu {n}", "u učionici {n}", "učionicu {n}")],
+                   "pl": [("sala {n}", "do sali {n}", "w sali {n}", "salę {n}")],
+                   "lv": [("klase {n}", "uz klasi {n}", "klasē {n}", "klasi {n}")],
+                   "de": [("Klassenzimmer {n}", "in Klassenzimmer {n}", "in Klassenzimmer {n}", "Klassenzimmer {n}")]},
+ "library": {"en": [("library", "to the library", "in the library", "the library")],
+             "sr": [("biblioteka", "u biblioteku", "u biblioteci", "biblioteku")],
+             "pl": [("biblioteka", "do biblioteki", "w bibliotece", "bibliotekę")],
+             "lv": [("bibliotēka", "uz bibliotēku", "bibliotēkā", "bibliotēku")],
+             "de": [("Bibliothek", "in die Bibliothek", "in der Bibliothek", "die Bibliothek")]},
+ "dining hall": {"en": [("dining hall", "to the dining hall", "in the dining hall", "the dining hall")],
+                 "sr": [("trpezarija", "u trpezariju", "u trpezariji", "trpezariju")],
+                 "pl": [("jadalnia", "do jadalni", "w jadalni", "jadalnię")],
+                 "lv": [("ēdamzāle", "uz ēdamzāli", "ēdamzālē", "ēdamzāli")],
+                 "de": [("Speisesaal", "in den Speisesaal", "im Speisesaal", "den Speisesaal")]},
+ "terrace": {"en": [("terrace", "to the terrace", "on the terrace", "the terrace")],
+             "sr": [("terasa", "na terasu", "na terasi", "terasu")],
+             "pl": [("taras", "na taras", "na tarasie", "taras")],
+             "lv": [("terase", "uz terasi", "uz terases", "terasi")],
+             "de": [("Terrasse", "auf die Terrasse", "auf der Terrasse", "die Terrasse")]},
+ "loading dock": {"en": [("loading dock", "to the loading dock", "at the loading dock", "the loading dock")],
+                  "sr": [("rampa", "na rampu", "na rampi", "rampu")],
+                  "pl": [("rampa", "do rampy", "przy rampie", "rampę")],
+                  "lv": [("rampa", "uz rampu", "pie rampas", "rampu")],
+                  "de": [("Laderampe", "zur Laderampe", "an der Laderampe", "die Laderampe")]},
+ "aisle {n}": {"en": [("aisle {n}", "to aisle {n}", "in aisle {n}", "aisle {n}")],
+               "sr": [("prolaz {n}", "u prolaz {n}", "u prolazu {n}", "prolaz {n}")],
+               "pl": [("alejka {n}", "do alejki {n}", "w alejce {n}", "alejkę {n}")],
+               "lv": [("eja {n}", "uz eju {n}", "ejā {n}", "eju {n}")],
+               "de": [("Gang {n}", "in Gang {n}", "in Gang {n}", "Gang {n}")]},
+ "parking": {"en": [("parking lot", "to the parking lot", "in the parking lot", "the parking lot")],
+             "sr": [("parking", "na parking", "na parkingu", "parking")],
+             "pl": [("parking", "na parking", "na parkingu", "parking")],
+             "lv": [("stāvvieta", "uz stāvvietu", "stāvvietā", "stāvvietu")],
+             "de": [("Parkplatz", "zum Parkplatz", "auf dem Parkplatz", "den Parkplatz")]},
+ # hospital, hotel: eval only (HELD_OUT)
+ "ward {n}": {"en": [("ward {n}", "to ward {n}", "in ward {n}", "ward {n}")],
+              "sr": [("soba {n}", "u sobu {n}", "u sobi {n}", "sobu {n}")],
+              "pl": [("sala {n}", "do sali {n}", "w sali {n}", "salę {n}")],
+              "lv": [("palāta {n}", "uz palātu {n}", "palātā {n}", "palātu {n}")],
+              "de": [("Zimmer {n}", "in Zimmer {n}", "in Zimmer {n}", "Zimmer {n}")]},
+ "pharmacy": {"en": [("pharmacy", "to the pharmacy", "in the pharmacy", "the pharmacy")],
+              "sr": [("apoteka", "u apoteku", "u apoteci", "apoteku")],
+              "pl": [("apteka", "do apteki", "w aptece", "aptekę")],
+              "lv": [("aptieka", "uz aptieku", "aptiekā", "aptieku")],
+              "de": [("Apotheke", "zur Apotheke", "in der Apotheke", "die Apotheke")]},
+ "room {n}": {"en": [("room {n}", "to room {n}", "in room {n}", "room {n}")],
+              "sr": [("soba {n}", "u sobu {n}", "u sobi {n}", "sobu {n}")],
+              "pl": [("pokój {n}", "do pokoju {n}", "w pokoju {n}", "pokój {n}")],
+              "lv": [("numurs {n}", "uz numuru {n}", "numurā {n}", "numuru {n}")],
+              "de": [("Zimmer {n}", "in Zimmer {n}", "in Zimmer {n}", "Zimmer {n}")]},
+ "pool": {"en": [("pool", "to the pool", "at the pool", "the pool")],
+          "sr": [("bazen", "na bazen", "na bazenu", "bazen")],
+          "pl": [("basen", "na basen", "na basenie", "basen")],
+          "lv": [("baseins", "uz baseinu", "baseinā", "baseinu")],
+          "de": [("Schwimmbad", "ins Schwimmbad", "im Schwimmbad", "das Schwimmbad")]},
+ "reception": {"en": [("reception", "to the reception", "at the reception", "the reception")],
+               "sr": [("recepcija", "na recepciju", "na recepciji", "recepciju")],
+               "pl": [("recepcja", "do recepcji", "w recepcji", "recepcję")],
+               "lv": [("reģistratūra", "uz reģistratūru", "reģistratūrā", "reģistratūru")],
+               "de": [("Rezeption", "zur Rezeption", "an der Rezeption", "die Rezeption")]},
 }
+SETTINGS = {
+ "office": ["kitchen", "office", "lobby", "wc", "meeting room", "corridor", "entrance", "storage", "lab", "canteen"],
+ "home": ["kitchen", "bedroom", "living room", "garage", "corridor", "entrance", "wc"],
+ "school": ["classroom {n}", "library", "canteen", "corridor", "entrance", "wc"],
+ "restaurant": ["dining hall", "terrace", "kitchen", "wc", "storage", "entrance"],
+ "warehouse": ["loading dock", "aisle {n}", "storage", "office", "parking"],
+ "hospital": ["ward {n}", "pharmacy", "corridor", "entrance", "lobby", "wc"],
+ "hotel": ["room {n}", "pool", "reception", "lobby", "parking", "canteen"],
+}
+HELD_OUT = ("hospital", "hotel")
+TRAIN_SETTINGS = tuple(k for k in SETTINGS if k not in HELD_OUT)
+HELD_OUT_KEYS = {k for h in HELD_OUT for k in SETTINGS[h]} - {k for t in TRAIN_SETTINGS for k in SETTINGS[t]}
+CHARGER_LABELS = ["charger", "dock", "base", "home", "station", "other"]
+ID_SCHEMES = ["zone_{}", "room_{}", "area_{}", "loc{}", "z{}", "wp_{}", "place_{}"]
 # unnamed zone N: to, at, acc (with {n})
 NUM = {"en": ("to zone {n}", "in zone {n}", "zone {n}"), "sr": ("u zonu {n}", "u zoni {n}", "zonu {n}"),
        "pl": ("do strefy {n}", "w strefie {n}", "strefę {n}"), "lv": ("uz zonu {n}", "zonā {n}", "zonu {n}"),
@@ -132,22 +223,39 @@ EVAL = {
 FILLERS = {"en": ["ok, ", "so, ", "well, "], "sr": ["dakle, ", "ajde, "], "pl": ["no, ", "dobra, "], "lv": ["nu, ", "labi, "], "de": ["also, ", "okay, "]}
 
 
-def _zone_world(rng, lang):
-    keys = rng.sample(list(Z), rng.randint(3, 7))
+def _zone_world(rng, lang, settings=TRAIN_SETTINGS):
+    kinds = rng.sample(settings, 2 if len(settings) > 1 and rng.random() < .2 else 1)
+    pool = list(dict.fromkeys(k for kind in kinds for k in SETTINGS[kind]))
+    keys = rng.sample(pool, min(len(pool), rng.randint(2, 7)))
+    entries = []  # (key, n)
+    for k in keys:
+        if "{n}" in k:
+            entries += [(k, n) for n in rng.sample(range(1, 13) if rng.random() < .6 else range(101, 420), rng.randint(1, 3))]
+        else:
+            entries.append((k, None))
+    if rng.random() < .5:
+        entries.append(("charger", None))
+    scheme = rng.choice(ID_SCHEMES)
+    ids = rng.sample(range(1, 60), len(entries))
     zones = []
-    for i, k in enumerate(keys):
-        zid = f"zone_{rng.randint(1, 40)}{i}"
-        forms = Z[k][lang]
+    for (k, n), num in zip(entries, ids):
+        forms = [tuple(x.format(n=n) for x in f) for f in Z[k][lang]]
+        display_en = rng.choice(CHARGER_LABELS) if k == "charger" else k.format(n=n)
         style = rng.random()
-        if style < .12:
-            zones.append({"id": zid, "display": zid, "names": [], "say": None, "n": int(zid.split("_")[1])})
-        elif style < .5 or lang == "en":  # local name on the map
+        if style < .12 and n is None:
+            zones.append({"id": f"zone_{num}", "display": f"zone_{num}", "names": [], "say": None, "n": num})
+            continue
+        zid = scheme.format(num)
+        if style < .5 or lang == "en":  # local name on the map
             say = rng.choice(forms)
             zones.append({"id": zid, "display": forms[0][0], "names": [f[0] for f in forms[1:]], "say": say, "n": None})
         else:  # English label; operator uses the label or a learned local word
             learned = [f for f in forms if rng.random() < .5]
             say = rng.choice(learned) if learned and rng.random() < .6 else None
-            zones.append({"id": zid, "display": k, "names": [f[0] for f in learned], "say": say, "n": None})
+            zones.append({"id": zid, "display": display_en, "names": [f[0] for f in learned], "say": say, "n": None})
+    while len(zones) < 2:
+        num = rng.choice([x for x in range(60, 99) if f"zone_{x}" not in [z["id"] for z in zones]])
+        zones.append({"id": f"zone_{num}", "display": f"zone_{num}", "names": [], "say": None, "n": num})
     return zones
 
 
@@ -178,11 +286,11 @@ def _fill(text, goal, zones, people, rng, lang):
     return text, goal
 
 
-def robot_rows(domain_text, n, seed, templates, langs=("en", "sr", "pl", "lv", "de")):
+def robot_rows(domain_text, n, seed, templates, langs=("en", "sr", "pl", "lv", "de"), settings=TRAIN_SETTINGS):
     rng = random.Random(seed)
     for i in range(n):
         lang = langs[i % len(langs)]
-        zones = _zone_world(rng, lang)
+        zones = _zone_world(rng, lang, settings)
         people = rng.sample(PEOPLE[lang], rng.randint(0, 3))
         usable = [t for t in templates[lang] if people or "{p." not in t[0]]
         cmd, goal = rng.choice(usable)
@@ -275,7 +383,7 @@ def service_rows(n, seed, langs=("ru", "en", "sr", "pl", "lv", "de")):
             zs = rng.sample(RU_SERVICE_ZONES, 3)
             zones = [{"id": f"room_{j}", "display": z[0], "f": {"to": z[1], "at": z[2], "acc": z[3], "gen": z[4], "nom": z[0]}} for j, z in enumerate(zs)]
         else:
-            keys = rng.sample([k for k in Z if k != "charger"], 3)
+            keys = rng.sample([k for k in Z if k != "charger" and "{n}" not in k and k not in HELD_OUT_KEYS], 3)
             zones = []
             for j, k in enumerate(keys):
                 f = Z[k][lang][0]

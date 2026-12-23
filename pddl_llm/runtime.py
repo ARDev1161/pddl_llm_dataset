@@ -18,13 +18,17 @@ Plus synthetic rows for the robot's own domain (pddl_llm.robot_phrases: zone nam
 their cases, synonyms, numbered zones, people, noise, hard negatives), which the generated
 domains do not cover; the same in English, Serbian, Polish, Latvian and German plus an
 office-service domain with other task types (pddl_llm.robot_phrases_i18n); and robot-only
-eval files: robot_eval / robot_eval_i18n (templates never used in training) and
-robot_real (phrases operators actually typed).
+eval files: robot_eval / robot_eval_i18n (templates never used in training),
+robot_eval_newmap (premises never used in training: hospital, hotel) and robot_real
+(phrases operators actually typed). Worlds are random premises of several kinds (office,
+home, school, warehouse, shop, restaurant, factory, outdoor) with numbered and named
+sibling zones and random id schemes, so the model learns to read the object list rather
+than one map.
 
   python -m pddl_llm.runtime --nl-prompt /path/to/nl_prompt \\
       --robot-domain /path/to/robot_planner/pddl/domain.pddl --out dataset/runtime
 """
-import argparse, json, subprocess
+import argparse, itertools, json, subprocess
 from collections import Counter
 from pathlib import Path
 from .core import read_jsonl, write_jsonl
@@ -112,8 +116,13 @@ def main():
     # Robot-domain evaluation only: unseen phrasing (EVAL templates) and real operator phrases.
     i18n_eval = ((w, f"{lang}-{i}") for w, (lang, i) in
                  robot_phrases_i18n.robot_rows(robot_domain, 200, 20261226, robot_phrases_i18n.EVAL))
+    # Premises never seen in training (hospital, hotel), known phrasing, all six languages.
+    newmap = itertools.chain(
+        ((w, f"ru-{i}") for w, i in robot_phrases.rows(robot_domain, 100, 20261227, robot_phrases.TRAIN, robot_phrases.HELD_OUT)),
+        ((w, f"{lang}-{i}") for w, (lang, i) in robot_phrases_i18n.robot_rows(
+            robot_domain, 150, 20261228, robot_phrases_i18n.TRAIN, settings=robot_phrases_i18n.HELD_OUT)))
     for name, gen in (("robot_eval", robot_phrases.rows(robot_domain, a.robot_eval_rows, 20261223, robot_phrases.EVAL)),
-                      ("robot_eval_i18n", i18n_eval),
+                      ("robot_eval_i18n", i18n_eval), ("robot_eval_newmap", newmap),
                       ("robot_real", robot_phrases.real_rows(robot_domain))):
         jobs = [(f"{name}-{i}", w) for w, i in gen]
         rows, failed = [], Counter()
