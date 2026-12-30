@@ -1,8 +1,85 @@
 # pddl_llm_dataset / pddl_llm
 
-Natural language → typed PDDL final-state goals for mobile robots. Intended for
+Natural language → typed PDDL final-state goals for configurable robots. Intended for
 Qwen3 0.6B / 1.7B / 4B and deployment next to ROS 2 PlanSys2 on RB3 Gen 2.
 The LLM does **not** generate or execute robot actions.
+
+## Runtime extension: morphology-independent goal translation (0.7)
+
+The runtime corpus now supplements existing mobile-robot and planning-domain data
+with 7,800 examples (6,000 train, 600 validation, 1,200 test) generated from
+capability projection schemas across 14 robot configurations: wheeled, tracked,
+mobile and stationary manipulators (one, two and three effectors), humanoid,
+quadruped with/without a dedicated arm, hexapod, floor cleaner, civil survey
+rover and surface inspection platform. This is a representative set of
+configurations, **not a claim of coverage of every physical robot**.
+
+- Russian, English and Serbian, with local aliases, randomized identifiers,
+  object order, and three distinct predicate/type schemas including reordered
+  arguments. The test set uses new vocabulary, distinct sentence templates
+  and a stationary multi-arm configuration absent from train/validation.
+- Commands include ordinary navigation vs explicit running, posture changes,
+  sitting, grasping specified effectors, placement and delivery, door opening
+  with a specified limb, inspection, cleaning and docking. Compound requests
+  use final-state conjunctions; a conjunction by itself does not encode an
+  action ordering. Actual task planning remains the planner's responsibility.
+- 25% of new examples are unsupported requests or non-task questions. Capability
+  is derived from the exposed goal predicates and typed objects. Examples are
+  not labeled from hidden sensor facts. The support limb and grasping arm can
+  have different types; internal predicates such as `carry_ready` and
+  `supported_by` are distractors, not replacements for requested final states.
+- The historical `nl_prompt` capture can return a secondary clarification
+  request (word-number selection) instead of the main goal prompt. Runtime
+  export now rejects such mismatches and records them in `report.json`, rather
+  than training on inconsistent targets. The original JSON corpus stays intact.
+
+Build the actual Robot Planner prompt generator (pinned revision
+`b95439b1c80e40316ba98f3e5d0d11020232aeb4` of
+[robot_planner](https://github.com/ARDev1161/robot_planner)) and materialize
+the corpus from sources:
+
+```sh
+git clone https://github.com/ARDev1161/robot_planner.git /tmp/robot_planner-prompt
+git -C /tmp/robot_planner-prompt checkout --detach b95439b1c80e40316ba98f3e5d0d11020232aeb4
+sh scripts/build_nl_prompt.sh /tmp/robot_planner-prompt
+python -m pddl_llm.generate
+python -m pddl_llm.runtime --nl-prompt build/nl_prompt \
+  --robot-domain /tmp/robot_planner-prompt/pddl/domain.pddl
+```
+
+The combined files remain at `dataset/runtime/{train,validation,test}.jsonl`,
+including existing valid data (recommended for replay to avoid forgetting).
+The supplemental files are separately available under `dataset/runtime/morphology/`
+with per-row morphology, language, intent and schema-variant metadata. Set
+`--morphology-rows 0` to produce only the previous runtime families, with the
+prompt-mismatch filter retained. Counts and SHA-256 checksums are recorded in
+`dataset/morphology_manifest.json`. All examples use the existing
+`(and <facts>)` / `NONE` chat format, zero-shot; they do not require changing
+the Qwen tokenizer/chat template or adopting another output protocol.
+
+The new evaluation tool checks typed atoms against the advertised schema,
+ignores fact ordering, and reports exact goals, invalid outputs, wrong goals,
+false accepts and false rejects separately per language/morphology/intent.
+Use model predictions in JSONL as `{"id": "...", "answer": "(and ...)" }`:
+
+```sh
+python -m pddl_llm.runtime_benchmark \
+  --data dataset/runtime/morphology/test.jsonl \
+  --predictions predictions.jsonl --out runs/morphology-test.json
+```
+
+For corpus validation instead of inference, pass `--gold-audit` and optionally
+`--tokenizer /path/to/Qwen3-1.7B --max-length 1024` (uses the actual training
+encoder). Gold audit is a consistency check, **not model accuracy**. Evaluate
+held-out commands and legacy runtime data after fine-tuning. Keep typed grammar
+and semantic admission at runtime; a well-typed but unintended goal must not
+be executed. Unknown/ambiguous entities, cancellation, live capability
+availability, safety checks and plan feasibility require the surrounding
+robot middleware; the flat grammar cannot express every dialogue decision.
+
+The generated PDDL schemas are synthetic goal-vocabulary fixtures, not
+executable robot motion domains. No action trajectories, robot-specific weights
+or private physical robot data are included.
 
 ## Версия 0.6: фразы из чата BeerBot
 

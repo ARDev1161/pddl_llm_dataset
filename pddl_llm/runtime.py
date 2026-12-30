@@ -28,12 +28,12 @@ than one map.
   python -m pddl_llm.runtime --nl-prompt /path/to/nl_prompt \\
       --robot-domain /path/to/robot_planner/pddl/domain.pddl --out dataset/runtime
 """
-import argparse, itertools, json, subprocess
+import argparse, hashlib, itertools, json, subprocess
 from collections import Counter
 from pathlib import Path
 from .core import read_jsonl, write_jsonl
 from .domains import domain_for
-from . import robot_phrases, robot_phrases_i18n
+from . import robot_phrases, robot_phrases_i18n, morphology_runtime
 
 SKIP_CASES = ("landmark", "conflict", "clarify", "resolve", "cancel", "unclear_again", "either", "direct",
               "unknown_object", "chat_everyday")
@@ -69,6 +69,41 @@ def convert(jobs, nl_prompt):
     return [(rid, json.loads(line)) for (rid, _), line in zip(jobs, out)]
 
 
+def goal_messages(result):
+    """Reject nl_prompt captures of its secondary clarification/word-ID call.
+
+    Older nl_prompt builds capture the LAST LLM request. If the mock NONE
+    triggers clarification, that request asks for a number, not a PDDL goal.
+    Never pair that prompt with a goal as a training target.
+    """
+    if not result.get("ok"):
+        return None
+    msgs = result.get("messages", [])
+    if ([m.get("role") for m in msgs] != ["system", "user", "assistant"] or
+        not msgs[0].get("content", "").startswith("Translate the operator command") or
+        "Goal predicates:" not in msgs[0]["content"] or
+        "Objects (other names):" not in msgs[0]["content"] or
+        not msgs[1].get("content", "").startswith("Command:")):
+        return None
+    msgs = [dict(m) for m in msgs]
+    if not msgs[1]["content"].endswith(" /no_think"):
+        msgs[1]["content"] += " /no_think"
+    return msgs
+
+
+def converted_rows(jobs, nl_prompt):
+    rows, failed = [], Counter()
+    for rid, res in convert(jobs, nl_prompt):
+        msgs = goal_messages(res)
+        if msgs is not None:
+            rows.append({"id": rid, "messages": msgs})
+        elif res.get("ok"):
+            failed["non-goal clarification prompt"] += 1
+        else:
+            failed[res.get("why", "unknown error").split(":")[0]] += 1
+    return rows, failed
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--nl-prompt", required=True, help="robot_planner nl_prompt binary")
@@ -79,10 +114,15 @@ def main():
     p.add_argument("--robot-i18n-rows", type=int, default=3000, help="en/sr/pl/lv/de robot-domain rows in train")
     p.add_argument("--service-rows", type=int, default=2400, help="office-service domain rows in train (6 languages)")
     p.add_argument("--robot-eval-rows", type=int, default=200, help="held-out robot-domain phrasing (eval only)")
+    p.add_argument("--morphology-rows", type=int, default=6000,
+                   help="capability-grounded supplemental training rows (0 disables)")
+    p.add_argument("--morphology-validation-rows", type=int, default=600)
+    p.add_argument("--morphology-test-rows", type=int, default=1200)
     a = p.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     robot_domain = Path(a.robot_domain).read_text()
     report = {}
+    morphology_keys = set()
     for split in ("train", "validation", "test"):
         jobs, skipped = [], Counter()
         for row in read_jsonl(Path(a.data) / f"{split}.jsonl"):
@@ -99,16 +139,40 @@ def main():
                      robot_phrases_i18n.robot_rows(robot_domain, a.robot_i18n_rows, 20261224, robot_phrases_i18n.TRAIN)]
             jobs += [(f"service-{lang}-{i:05}", w) for w, (lang, i) in
                      robot_phrases_i18n.service_rows(a.service_rows, 20261225)]
-        rows, failed = [], Counter()
-        for rid, res in convert(jobs, a.nl_prompt):
-            if res["ok"]:
-                msgs = res["messages"]
-                # nl_goal's qwen3 template appends /no_think to the last user turn; Qwen's own
-                # template (training) adds the same empty think block, so the texts then match.
-                msgs[-2]["content"] += " /no_think"
-                rows.append({"id": rid, "messages": msgs})
-            else:
-                failed[res["why"].split(":")[0]] += 1
+        rows, failed = converted_rows(jobs, a.nl_prompt)
+        if a.morphology_rows:
+            count = {"train": a.morphology_rows, "validation": a.morphology_validation_rows,
+                     "test": a.morphology_test_rows}[split]
+            source = list(morphology_runtime.rows(split, count))
+            metadata = {rid: meta for rid, _, meta in source}
+            extra, extra_failed = converted_rows([(rid,w) for rid,w,_ in source], a.nl_prompt)
+            for row in extra:
+                # Training consumes only messages; metadata allows stratified
+                # benchmarks and auditing without dumping model-internal state.
+                m = metadata[row["id"]]
+                row["morphology"] = m["profile"]
+                row["lang"] = m["lang"]
+                row["intent"] = m["intent"]
+                row["schema_variant"] = m["variant"]
+            if len(extra) != count:
+                raise ValueError(f"morphology {split}: {count-len(extra)} failed to convert: {dict(extra_failed)}")
+            keys = {(r["messages"][0]["content"], r["messages"][1]["content"]) for r in extra}
+            if len(keys)!=len(extra) or keys & morphology_keys:
+                raise ValueError(f"morphology {split}: duplicate or cross-split prompt")
+            morphology_keys.update(keys)
+            supplemental = out / "morphology"
+            supplemental.mkdir(exist_ok=True)
+            split_path = supplemental / f"{split}.jsonl"
+            write_jsonl(split_path, extra)
+            report[f"morphology_{split}"] = {
+                "requested": count, "rows":len(extra),
+                "sha256":hashlib.sha256(split_path.read_bytes()).hexdigest(),
+                "none":sum(r["messages"][-1]["content"]=="NONE" for r in extra),
+                "profiles":dict(Counter(r["morphology"] for r in extra)),
+                "languages":dict(Counter(r["lang"] for r in extra)),
+                "intents":dict(Counter(r["intent"] for r in extra)),
+                "failed":dict(extra_failed)}
+            rows += extra
         write_jsonl(out / f"{split}.jsonl", rows)
         none = sum(r["messages"][-1]["content"] == "NONE" for r in rows)
         report[split] = {"rows": len(rows), "none": none, "skipped_cases": dict(skipped), "failed": dict(failed)}
@@ -125,13 +189,7 @@ def main():
                       ("robot_eval_i18n", i18n_eval), ("robot_eval_newmap", newmap),
                       ("robot_real", robot_phrases.real_rows(robot_domain))):
         jobs = [(f"{name}-{i}", w) for w, i in gen]
-        rows, failed = [], Counter()
-        for rid, res in convert(jobs, a.nl_prompt):
-            if res["ok"]:
-                res["messages"][-2]["content"] += " /no_think"
-                rows.append({"id": rid, "messages": res["messages"]})
-            else:
-                failed[res["why"].split(":")[0]] += 1
+        rows, failed = converted_rows(jobs, a.nl_prompt)
         write_jsonl(out / f"{name}.jsonl", rows)
         report[name] = {"rows": len(rows), "none": sum(r["messages"][-1]["content"] == "NONE" for r in rows),
                         "failed": dict(failed)}

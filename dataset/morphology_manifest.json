@@ -1,0 +1,138 @@
+{
+  "version": "0.7-runtime",
+  "prompt_builder_revision": "b95439b1c80e40316ba98f3e5d0d11020232aeb4",
+  "base_tokenizer_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "splits": {
+    "train": {
+      "requested": 6000,
+      "rows": 6000,
+      "sha256": "7de0bb04817799279754b93da381aeb0a7acf6b79f6a09979202f76efe296600",
+      "none": 1500,
+      "profiles": {
+        "quadruped": 672,
+        "wheeled": 439,
+        "floor_cleaner": 385,
+        "quadruped_arm": 792,
+        "dual_arm": 385,
+        "civil_survey_rover": 439,
+        "tracked": 440,
+        "humanoid": 964,
+        "mobile_arm": 728,
+        "surface_inspection": 380,
+        "fixed_arm": 376
+      },
+      "languages": {
+        "ru": 2001,
+        "en": 2002,
+        "sr": 1997
+      },
+      "intents": {
+        "inspect": 714,
+        "inspect_move": 601,
+        "dock": 368,
+        "question": 135,
+        "door": 429,
+        "place": 497,
+        "crouch": 308,
+        "door_effector": 305,
+        "navigate": 660,
+        "clean": 250,
+        "stand": 311,
+        "chitchat": 134,
+        "sit": 191,
+        "deliver_sit": 191,
+        "grasp": 348,
+        "deliver": 311,
+        "run": 247
+      },
+      "failed": {}
+    },
+    "validation": {
+      "requested": 600,
+      "rows": 600,
+      "sha256": "9804af7cbb9c9e9d011d6453f0cc1d3bc58585410118b8e95a0ab00285526048",
+      "none": 150,
+      "profiles": {
+        "humanoid": 196,
+        "hexapod": 152,
+        "mobile_dual_arm": 156,
+        "fixed_arm": 96
+      },
+      "languages": {
+        "ru": 198,
+        "sr": 204,
+        "en": 198
+      },
+      "intents": {
+        "deliver_sit": 26,
+        "navigate": 45,
+        "crouch": 39,
+        "dock": 27,
+        "grasp": 44,
+        "inspect": 52,
+        "sit": 27,
+        "deliver": 36,
+        "door_effector": 44,
+        "door": 47,
+        "clean": 19,
+        "place": 47,
+        "inspect_move": 46,
+        "stand": 35,
+        "question": 19,
+        "run": 32,
+        "chitchat": 15
+      },
+      "failed": {}
+    },
+    "test": {
+      "requested": 1200,
+      "rows": 1200,
+      "sha256": "ff24a545896a349944149b16d47966bef15b285b93a9dbccd57edc156b687205",
+      "none": 300,
+      "profiles": {
+        "mobile_dual_arm": 199,
+        "hexapod": 184,
+        "humanoid": 252,
+        "stationary_multi_arm": 145,
+        "wheeled": 125,
+        "quadruped": 180,
+        "floor_cleaner": 115
+      },
+      "languages": {
+        "en": 402,
+        "sr": 397,
+        "ru": 401
+      },
+      "intents": {
+        "inspect_move": 98,
+        "place": 87,
+        "crouch": 73,
+        "navigate": 113,
+        "door": 106,
+        "grasp": 54,
+        "inspect": 111,
+        "door_effector": 90,
+        "chitchat": 32,
+        "dock": 72,
+        "run": 73,
+        "deliver": 57,
+        "stand": 72,
+        "deliver_sit": 45,
+        "clean": 42,
+        "sit": 42,
+        "question": 33
+      },
+      "failed": {}
+    }
+  },
+  "combined_counts": {
+    "train": 22182,
+    "validation": 1190,
+    "test": 2195
+  },
+  "max_tokens_1024": {
+    "train": 878,
+    "validation": 868,
+    "test": 906
+  }
+}
