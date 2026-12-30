@@ -12,3 +12,52 @@ jobs:
       - run: python -m pddl_llm.generate
       - run: python -m pddl_llm.validate --bfs-sample 3
       - run: python -m pddl_llm.benchmark --backend oracle --data dataset/test.jsonl --out runs/oracle
+      - run: PYTHONHASHSEED=43 python -m pddl_llm.generate --root /tmp/repro
+      - run: diff dataset/manifest.json /tmp/repro/dataset/manifest.json
+      - run: git diff --exit-code -- dataset/manifest.json domains
+      - run: python -m pddl_llm.benchmark --backend oracle --data dataset/control.jsonl --out runs/control
+      - run: bash -n run06.sh
+      - run: python -m pddl_llm.benchmark --backend oracle --data dataset/probe.jsonl --out runs/probe
+      - run: cmp dataset/stress.jsonl /tmp/repro/dataset/stress.jsonl
+      - run: python -m pddl_llm.benchmark --backend oracle --data dataset/stress.jsonl --out runs/stress
+  runtime_morphology:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ARDev1161/robot_planner
+          ref: b95439b1c80e40316ba98f3e5d0d11020232aeb4
+          path: runtime-prompt-planner
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y nlohmann-json3-dev
+      - run: sh scripts/build_nl_prompt.sh runtime-prompt-planner
+      - run: python -m pddl_llm.generate
+      - run: python -m pddl_llm.runtime --nl-prompt build/nl_prompt --robot-domain runtime-prompt-planner/pddl/domain.pddl
+      - name: Fetch the pinned public tokenizer (no model weights)
+        run: |
+          python -m pip install transformers==4.57.3 jinja2==3.1.6
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download("Qwen/Qwen3-1.7B", revision="70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+                            allow_patterns=["config.json","tokenizer.json","tokenizer_config.json","vocab.json","merges.txt"],
+                            local_dir="build/qwen-tokenizer")
+          PY
+      - name: Audit generated runtime goal targets and token budget
+        run: |
+          for split in train validation test; do
+            python -m pddl_llm.runtime_benchmark --data "dataset/runtime/morphology/$split.jsonl" --out "runs/runtime/$split.json" --gold-audit --tokenizer build/qwen-tokenizer --max-length 1024
+          done
+      - name: Check reproducibility against pinned corpus hashes
+        run: |
+          python - <<'PY'
+          import json
+          actual = json.load(open("dataset/runtime/report.json"))
+          pinned = json.load(open("dataset/morphology_manifest.json"))
+          for split in ("train", "validation", "test"):
+              assert actual["morphology_" + split] == pinned["splits"][split], split
+              metrics = json.load(open("runs/runtime/" + split + ".json"))
+              assert metrics["max_tokens"] == pinned["max_tokens_1024"][split], split
+          PY

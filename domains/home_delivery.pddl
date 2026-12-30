@@ -4,6 +4,8 @@
  (:predicates
   (robot_at ?x0 - robot ?x1 - location)
   (adjacent ?x0 - location ?x1 - location)
+  (empty_cup ?x0 - target)
+  (requester_at ?x0 - location)
   (stored_at ?x0 - target ?x1 - location)
   (carrying ?x0 - robot ?x1 - target)
   (free_hand ?x0 - robot))
