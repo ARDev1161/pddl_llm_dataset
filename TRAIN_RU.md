@@ -76,6 +76,20 @@ bash run.sh final
 Не используйте test для подбора гиперпараметров. До запуска на роботе
 проверьте реальные голосовые команды и ограничения планировщика отдельно.
 
+### Ошибка CUDA: `libbitsandbytes_cuda132.so` не найден
+
+На RTX 5060 Ti под Manjaro проверена связка PyTorch `2.16.0+cu132`, bitsandbytes `0.49.2`. PyTorch сообщает CUDA 13.2, но в установленном bitsandbytes есть бинарник CUDA 13.0, а `libbitsandbytes_cuda132.so` отсутствует. Используйте прежнее окружение и проверьте наличие совместимого бинарника:
+
+```bash
+source ../.venv-train/bin/activate
+python -c 'import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())'
+ls "$VIRTUAL_ENV"/lib/python3.12/site-packages/bitsandbytes/libbitsandbytes_cuda*.so
+export BNB_CUDA_VERSION=130
+python -m bitsandbytes
+```
+
+Если есть `libbitsandbytes_cuda130.so` и диагностика заканчивается `SUCCESS!`, запускайте обучение в том же терминале. Переустанавливать PyTorch не требуется. Для другой версии CUDA выбирайте только совместимый установленный бинарник; если совпадающий уже имеется, override не нужен. [Документация bitsandbytes](https://huggingface.co/docs/bitsandbytes/main/nonpytorchcuda).
+
 ## Дообучение под формат робота (nl_goal)
 
 Модель учится на том же промпте, что nl_goal даёт ей на роботе (объекты с ASCII-метками,

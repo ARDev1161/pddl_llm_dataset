@@ -47,6 +47,29 @@ python -m pddl_llm.runtime --nl-prompt build/nl_prompt \
   --robot-domain /tmp/robot_planner-prompt/pddl/domain.pddl
 ```
 
+### CUDA 13.2 / bitsandbytes on RTX 5060 Ti (verified)
+
+Reuse the Python environment that was used for training. On the tested Manjaro
+system it is `../.venv-train` relative to the dataset checkout. PyTorch
+`2.16.0+cu132` reports CUDA 13.2; bitsandbytes `0.49.2` ships a CUDA 13.0
+binary but no `libbitsandbytes_cuda132.so`. If that binary is missing, check
+that `libbitsandbytes_cuda130.so` exists, then select it explicitly before
+loading the model:
+
+```sh
+source ../.venv-train/bin/activate
+python -c 'import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())'
+ls "$VIRTUAL_ENV"/lib/python3.12/site-packages/bitsandbytes/libbitsandbytes_cuda*.so
+export BNB_CUDA_VERSION=130
+python -m bitsandbytes
+```
+
+The last command returned `SUCCESS!` on the RTX 5060 Ti (compute capability
+12.0). Keep the override in the same terminal when starting training. Do not
+set it blindly on other installations: select a compatible installed binary,
+or leave it unset if the matching CUDA library is present. No PyTorch reinstall
+is needed for this verified setup. See the [bitsandbytes CUDA override guide](https://huggingface.co/docs/bitsandbytes/main/nonpytorchcuda).
+
 The combined files remain at `dataset/runtime/{train,validation,test}.jsonl`,
 including existing valid data (recommended for replay to avoid forgetting).
 The supplemental files are separately available under `dataset/runtime/morphology/`
