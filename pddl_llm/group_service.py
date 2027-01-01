@@ -39,7 +39,7 @@ P = {
     "en": ("Do you know how to make tea?", "Are clean cups available?", "How many cups can you carry?")},
  "ambiguous": {
     "ru": ("Принеси нам чай", "Чаю бы всем нам", "Угости нас чаем"),
-    "en": ("Bring us tea", "We'd all like tea", "Get tea for our group")},
+    "en": ("Please get tea for all of us", "We'd all like tea", "Get tea for our group")},
  "unsupported": {
     "ru": ("Принеси нам чашки кофе", "Разнеси каждому газировку", "Подай всей компании кофе"),
     "en": ("Bring us coffee", "Give everyone a soda", "Serve our group coffee")},
@@ -52,14 +52,14 @@ P = {
 }
 # Training variations deliberately not used in validation/test.
 TRAIN_VARIANTS={
- "tea_group":{"ru":("Чай нам всем, пожалуйста","Завари чай на всю нашу группу","Мы хотим чай, принеси каждому"),
-              "en":("Tea for everybody in our group, please","We would all like tea","Could you get us all some tea?")},
- "cups_group":{"ru":("Принеси нам кружки без чая","Нам по пустой чашке каждому","Дай каждому из нашей группы кружку"),
-               "en":("Empty mugs for us, one each","Could you bring us cups, no drink?","We each need an empty cup")},
+ "tea_group":{"ru":("Чай нам всем, пожалуйста","Завари чай на всю нашу группу","Мы хотим чай, принеси каждому","Чаю всем за нашим столом","Чай на наш стол, каждому по порции","По чашечке чая каждому из нас","Нам всем по кружке горячего чая"),
+              "en":("Tea for everybody in our group, please","We would all like tea","Could you get us all some tea?","Tea for the people seated at our table","A round of tea for this group at the table","A cup of tea for each of us","Fill a mug with tea for each person in our group")},
+ "cups_group":{"ru":("Принеси нам кружки без чая","Нам по пустой чашке каждому","Дай каждому из нашей группы кружку","Пустые чашки на наш стол, по одной на человека","Всем за нашим столом по пустой кружке"),
+               "en":("Empty mugs for us, one each","Could you bring us cups, no drink?","We each need an empty cup","Empty cups for our table, one per person","Everyone at our table needs an unfilled mug")},
  "tea_count":{"ru":("Нам {n} кружек чая","На нашу компанию нужно {n} порций чая","Чай для нас, {n} человек"),
               "en":("We need {n} teas for our group","Tea for us, {n} cups","{n} servings of tea for our group, thanks")},
- "cups_count":{"ru":("Нам {n} кружек без наполнения","Пустых чашек нужно {n} для нас","Для нашей группы принеси {n} пустых кружек"),
-               "en":("Could we have {n} empty mugs?","Get {n} cups for our group, no tea","{n} empty cups for us")},
+ "cups_count":{"ru":("Нам {n} кружек без наполнения","Пустых чашек нужно {n} для нас","Для нашей группы принеси {n} пустых кружек","На наш стол {n} пустых чашек"),
+               "en":("Could we have {n} empty mugs?","Get {n} cups for our group, no tea","{n} empty cups for us","Our table needs {n} unfilled mugs")},
  "tea_self":{"ru":("Чай мне, не всей группе","Только я хочу чай","Принеси чай для меня одного"),
              "en":("I'm the only one who wants tea","Get a tea for me, not everyone","One tea for me please")},
  "cups_self":{"ru":("Только мне пустую чашку","Мне одну кружку, без чая","Мне, пожалуйста, незаполненную кружку"),
@@ -135,9 +135,9 @@ def rows(split, count):
         if intent=="tea_self":expected=f"(and ({tea_p} {speaker}))"
         if intent=="cups_self":expected=f"(and ({cup_p} {speaker}))"
         context=f"Speaker {speaker} is in {loc}. "
-        if selected:context+=f"Group {group} members: "+", ".join(members)+". "
+        if selected:context+=f"Group {group} members: "+", ".join(members)+". They are the people seated at the speaker's current table. "
         else:context+="No authorized addressee group is resolved for the word us. "
-        context+=f"Other group {other} members: "+", ".join(outsider)+f". Robot is in {storage}. "
+        context+=f"Other group {other} members: "+", ".join(outsider)+f". These people sit at a different table. Robot is in {storage}. "
         context+=f"{n+2} empty cups are available in {storage}. "
         context+=("Tea bags, water and kettle are available. " if supports_tea else "Tea service capability is not advertised. ")
         context+="Recipient surfaces: "+", ".join(f"{person}: seat_{k}_{j}_{i}" for i,person in enumerate(people))+". "

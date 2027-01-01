@@ -15,6 +15,13 @@ class GroupServiceTests(unittest.TestCase):
             self.assertFalse(any(keys & other for other in sets))
             sets.append(keys)
             for r in rows:canonical(r,r['messages'][-1]['content'])
+    def test_independent_controls_not_in_supplement_train_utterances(self):
+        import json
+        from pathlib import Path
+        controls=[json.loads(line) for line in Path("dataset/group_service_control.jsonl").read_text().splitlines()]
+        train=list(group_service.rows("train",1200))
+        self.assertFalse({r["messages"][1]["content"] for r in controls} &
+                         {r["messages"][1]["content"] for r in train})
     def test_tray_is_planner_choice(self):
         rows=list(group_service.rows('train',1200)); pairs={}
         for r in rows:

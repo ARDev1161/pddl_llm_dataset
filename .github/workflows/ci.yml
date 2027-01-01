@@ -61,3 +61,13 @@ jobs:
               metrics = json.load(open("runs/runtime/" + split + ".json"))
               assert metrics["max_tokens"] == pinned["max_tokens_1024"][split], split
           PY
+      - name: Audit semantic group service supplement
+        run: |
+          python -m pddl_llm.group_service --out runs/group-runtime
+          cmp dataset/group_service_manifest.json runs/group-runtime/group_manifest.json
+          for split in train validation test; do
+            python -m pddl_llm.runtime_benchmark --data "runs/group-runtime/group_$split.jsonl" --out "runs/group-runtime/audit-$split.json" --gold-audit --tokenizer build/qwen-tokenizer --max-length 2048
+          done
+          for name in group_service_control group_service_table_scope_control; do
+            python -m pddl_llm.runtime_benchmark --data "dataset/$name.jsonl" --out "runs/group-runtime/$name.json" --gold-audit --tokenizer build/qwen-tokenizer --max-length 2048
+          done

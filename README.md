@@ -11,7 +11,9 @@ A small **synthetic** supplement (1,200 train / 120 validation / 240 test)
 uses the staged semantic context overlay and the existing Qwen chat format.
 It covers natural Russian and English group requests for empty cups and tea,
 individual requests, count conflicts, questions, unresolved group membership,
-and absent goal capability. Predicate names and IDs vary; groups of 2–6
+and absent goal capability. The corpus also contrasts a cup **of tea** with
+an empty cup, group count with individual cup IDs, and explicitly grounded
+table references. Predicate names and IDs vary; groups of 2–6
 are represented. An unrelated group is present, so group scope is not equivalent
 to every observed person. Identical requests in worlds with/without a tray
 have identical final goals: PlanSys2 chooses transport resources, not the LLM.
@@ -58,8 +60,10 @@ python -m pddl_llm.train --config configs/qwen3_1.7b_runtime_v08.local.json \
 This retrains a fresh adapter from the base model; it does not resume an
 existing checkpoint. Keep the base revision and tokenizer unchanged. Benchmark
 the newly trained adapter on group_test.jsonl, the existing v0.7 evaluation
-files, and the independent hand-authored dataset/group_service_control.jsonl
-(which is not added to the training splits). Training on this control set
+files, and the independent hand-authored dataset/group_service_control.jsonl plus
+dataset/group_service_table_scope_control.jsonl (not added to the training
+splits). Table-scope controls explicitly relate the speaker group to the
+current table; the original exploratory controls do not all have this binding. Training on this control set
 would invalidate its held-out metric. Do not claim trained-model accuracy
 from the static corpus audit.
 
