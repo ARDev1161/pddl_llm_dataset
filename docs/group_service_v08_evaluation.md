@@ -40,3 +40,32 @@ The v0.8 synthetic supplement includes distinct training formulations for
 these failure classes, not the exact control utterances. Group goal only
 has one typed group argument; transport details remain planner choices.
 Live dialogue context validation remains a separate necessary control.
+
+## Follow-up scope and typed grammar diagnostics
+
+Raw evaluation of the six clarified table controls: 4/6 exact, one invalid
+bare cup atom and one false rejection. The Russian elliptical cup request
+now succeeds when the current table's group is explicitly bound; the
+English numeric five-mug table request still fails. For the primary
+comparison, substitute the six clarified cases for their original
+counterparts, leaving 24 cases: **16/24 exact (66.7%), 1 false reject,
+4 invalid, 2 false accepts, 1 wrong goal**. The original exploratory 24-case
+results remain unchanged. Two originally identical tray contexts now
+produce different incorrect outputs in the clarified five-mug pair.
+
+A separate diagnostic ran typed GBNF decoding on six non-table failure
+cases, using a grammar derived from each advertised flat predicate/object
+schema, not the live ROS backend. **0/6 exact**. The three invalid arity
+outputs became typed but mixed macros with additional individual/item goals,
+which must be rejected by the group admission contract. The wrong tea-vs-cup
+intent and both false accept scope/count errors were unchanged. This is
+not a claim that the grammar causes failures; it demonstrates typed
+syntax alone is insufficient. Actual planner admission and independently
+defined context/goal binding remain mandatory.
+
+Files: group_service_v07_raw_results.json and group_service_v07_followup_results.json.
+Current corpus checks: 40 local unit tests, 1,200/120/240 typed gold
+rows pass; actual adapter tokenizer max encoded lengths 952/875/947,
+24 exploratory controls max 648, 6 clarified controls max 674.
+No model has been trained on v0.8 yet. Do not dispatch unresolved
+plural/user number requests merely because generated PDDL type-checks.
