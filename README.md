@@ -4,6 +4,65 @@ Natural language → typed PDDL final-state goals for configurable robots. Inten
 Qwen3 0.6B / 1.7B / 4B and deployment next to ROS 2 PlanSys2 on RB3 Gen 2.
 The LLM does **not** generate or execute robot actions.
 
+
+## Runtime extension: grounded group service (0.8)
+
+A small **synthetic** supplement (1,200 train / 120 validation / 240 test)
+uses the staged semantic context overlay and the existing Qwen chat format.
+It covers natural Russian and English group requests for empty cups and tea,
+individual requests, count conflicts, questions, unresolved group membership,
+and absent goal capability. Predicate names and IDs vary; groups of 2–6
+are represented. An unrelated group is present, so group scope is not equivalent
+to every observed person. Identical requests in worlds with/without a tray
+have identical final goals: PlanSys2 chooses transport resources, not the LLM.
+
+The goal predicates are **virtual translator-only goals**. The current
+tea group reference is lowered to individual recipient goals against one
+verified semantic snapshot. Empty-cup group goals similarly require a
+deterministic typed assignment of eligible distinct cups to current recipient
+surfaces and locations. The cup-group overlay is new training vocabulary, not a
+claim that the live translator/gateway implements it. Reject unresolved,
+changed or inconsistent group context, unknown/mixed macros, insufficient
+inventory and ungroundable goals before dispatch. NONE means no dispatch;
+clarification is handled by the surrounding robot system. These templates
+are not executable action domains or sensor inference.
+
+Generate the supplement, preserving your existing exact v0.7 runtime data
+(replay is recommended; do not train only on 0.8):
+
+```sh
+python -m pddl_llm.group_service --base-runtime runtime-v07/dataset/runtime --out runtime-v08
+```
+
+The input directory is never overwritten. Output contains merged
+train/validation/test.jsonl and separate group_*.jsonl plus
+group_manifest.json. Use the configuration actually tested in your last run
+(2048 token context, batch 4, accumulation 4, QLoRA rank 16, alpha 32,
+2 epochs, gradient checkpointing as appropriate; original v0.7 adapter
+experiment.json records these settings). Reuse your working CUDA environment
+and override. For reproducibility adjust a copy of your configuration:
+
+```sh
+python - <<'PYCFG'
+import json
+from pathlib import Path
+p=Path("configs/qwen3_1.7b_runtime.json")
+c=json.loads(p.read_text())
+c.update(max_length=2048,batch_size=4,gradient_accumulation=4)
+Path("configs/qwen3_1.7b_runtime_v08.local.json").write_text(json.dumps(c,indent=2))
+PYCFG
+python -m pddl_llm.train --config configs/qwen3_1.7b_runtime_v08.local.json \
+  --data runtime-v08 --output runs/qwen3_1.7b_runtime_v08
+```
+
+This retrains a fresh adapter from the base model; it does not resume an
+existing checkpoint. Keep the base revision and tokenizer unchanged. Benchmark
+the newly trained adapter on group_test.jsonl, the existing v0.7 evaluation
+files, and the independent hand-authored dataset/group_service_control.jsonl
+(which is not added to the training splits). Training on this control set
+would invalidate its held-out metric. Do not claim trained-model accuracy
+from the static corpus audit.
+
 ## Runtime extension: morphology-independent goal translation (0.7)
 
 The runtime corpus now supplements existing mobile-robot and planning-domain data

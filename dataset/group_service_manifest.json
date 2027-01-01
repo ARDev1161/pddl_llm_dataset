@@ -1,0 +1,59 @@
+{
+  "train": {
+    "group_rows": 1200,
+    "none": 540,
+    "intent": {
+      "tea_group": 110,
+      "cups_group": 110,
+      "tea_count": 110,
+      "cups_count": 110,
+      "tea_self": 110,
+      "cups_self": 110,
+      "question": 108,
+      "ambiguous": 108,
+      "unsupported": 108,
+      "count_mismatch": 108,
+      "missing_capability": 108
+    },
+    "sha256": "b6ee2569f84e814771f9e9f1208a6bb0002122dc43627346c427c8c5ca3d9b9c",
+    "total_rows": 1200
+  },
+  "validation": {
+    "group_rows": 120,
+    "none": 50,
+    "intent": {
+      "tea_group": 12,
+      "cups_group": 12,
+      "tea_count": 12,
+      "cups_count": 12,
+      "tea_self": 12,
+      "cups_self": 10,
+      "question": 10,
+      "ambiguous": 10,
+      "unsupported": 10,
+      "count_mismatch": 10,
+      "missing_capability": 10
+    },
+    "sha256": "7e1bffa2c18c321e0860b68b35cbc37b3aac529bb70848160240a31b14b7388b",
+    "total_rows": 120
+  },
+  "test": {
+    "group_rows": 240,
+    "none": 108,
+    "intent": {
+      "tea_group": 22,
+      "cups_group": 22,
+      "tea_count": 22,
+      "cups_count": 22,
+      "tea_self": 22,
+      "cups_self": 22,
+      "question": 22,
+      "ambiguous": 22,
+      "unsupported": 22,
+      "count_mismatch": 22,
+      "missing_capability": 20
+    },
+    "sha256": "68adf68d395906283a279e2879dc5d54bdcfcde1ef7af60c164cb798a9413b1b",
+    "total_rows": 240
+  }
+}
